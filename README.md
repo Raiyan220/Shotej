@@ -1,16 +1,19 @@
-# Najjodam (ন্যায্যদাম) — তাজা ঘড়ি
+# NajjoDam (ন্যায্যদাম) — Fair price for fresh produce
 
 > **Round 1 Static Frontend Prototype** for **Aethermind 2026 (BRAC University National Innovation Challenge)**.  
-> *"Every crate has a clock"* — Sensor-free multi-crop AI shelf-life clock & net-profit B2B salvage routing for Bangladesh.
+> Hub agents photograph a crate with an ordinary phone. NajjoDam grades the produce, estimates how many hours it will stay fresh, and finds the buyer who pays the most after transport.
 
 ## Round 1 Compliance Notice
 Per Aethermind 2026 Section 5.3, this Round 1 submission is a **100% static frontend-only Next.js (App Router) + TypeScript + Tailwind CSS** prototype. All simulated demo data (Tomato, Banana, Guava, buyer bids, and SDG metrics) lives in `src/data/mockData.ts`. Live Edge AI (`onnxruntime-web`), `crops.json` Q10 physics, Open-Meteo weather forecasts, and Supabase sync will launch during the Dec 11–20 build sprint.
 
 ## Core Screens
-1. **Agent Scan (তাজা ঘড়ি):** 3-crop selector (Tomato, Banana, Guava + Mango Phase 2 preview), handling mode selector, 3-point crate photo uploader, simulated shelf-life clock, and ranked 3-tier B2B buyer routing.
-2. **Buyer Bid Simulator:** Live editable Tk/kg buyer bids that dynamically re-rank Tab 1's net-profit routing.
-3. **QR Quality Passport:** Privacy-safe QR card (coarse Upazila hub location only, zero farmer PII/GPS) with simulated delivery verification into the read-only Verified Harvest Ledger.
-4. **SDG & Hub Impact:** Baseline-adjusted UN SDG Target 12.3, Target 2.3, and Phase 2 Target 8.10 metrics.
+1. **Check a crate:** Pick the crop (Tomato, Banana, Guava; Mango in Phase 2), batch weight and how the crate is kept, add 3 photos, and get a quality grade, freshness score and an estimate of how many hours it will stay fresh, shown on a timeline of which buyers can still take it. Buyers are ranked by value after transport; those who can't receive it in time are ruled out.
+2. **Buyer prices:** Editable price per kg for each buyer. Changing a price re-ranks the buyers on the first tab straight away.
+3. **Certificate:** QR quality certificate with the hub area only (no farmer name, phone or GPS), and a simulated delivery confirmation that adds to the read-only sales record.
+4. **Impact:** Food saved from spoilage (UN SDG 12.3), extra farmer income per kg (SDG 2.3), and the sales history for future credit (SDG 8.10, Phase 2).
+
+## Story Sections
+Alongside the interactive demo, the page explains the case for NajjoDam: the problem (cold-storage and transport gaps, crop-level losses with sources), how it works, who it helps (farmers, hub agents, buyers, processors), impact on Bangladesh (UN SDG 12.3, 2.3 and 8.10 with how each is measured, plus pilot and scale projections), how it differs from other agritech tools, the business model, and the roadmap.
 
 ## Local Development
 ```bash
@@ -20,7 +23,7 @@ npm run dev
 
 ## AI Tools Used (Section 7.2 Disclosure)
 - **Antigravity / Gemini:** Used for Round 1 Next.js + TypeScript + Tailwind UI scaffolding and `mockData.ts` structuring.
-- **Claude Code (Anthropic):** Used to review the Round 1 prototype and fix bugs (unique batch IDs per verified delivery, plain-text QR passport payload, SDG cards updating from the ledger, mobile scroll to scan result).
+- **Claude Code (Anthropic):** Used to review the Round 1 prototype and fix bugs (unique batch IDs per verified delivery, plain-text QR passport payload, SDG cards updating from the ledger, mobile scroll to scan result) to redesign the UI with plain-language labels, and to write the problem, impact, comparison, business-model and roadmap sections.
 
 ## License
 MIT License — see [LICENSE](./LICENSE).

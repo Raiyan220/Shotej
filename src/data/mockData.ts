@@ -8,7 +8,6 @@ export interface CropInfo {
   id: CropId;
   nameEn: string;
   nameBn: string;
-  emoji: string;
   distressPricePerKg: number;
   baseLossPct: number;
 }
@@ -54,40 +53,35 @@ export const MOCKUP_BADGE_TEXT =
   "Round 1 Static Mockup — Live Edge AI & Sync Launches Dec 11";
 
 export const CROPS: CropInfo[] = [
-  {
-    id: "tomato",
-    nameEn: "Tomato",
-    nameBn: "টমেটো",
-    emoji: "🍅",
-    distressPricePerKg: 18,
-    baseLossPct: 28,
-  },
-  {
-    id: "banana",
-    nameEn: "Banana",
-    nameBn: "কলা",
-    emoji: "🍌",
-    distressPricePerKg: 22,
-    baseLossPct: 20,
-  },
-  {
-    id: "guava",
-    nameEn: "Guava",
-    nameBn: "পেয়ারা",
-    emoji: "🍐",
-    distressPricePerKg: 25,
-    baseLossPct: 35,
-  },
+  { id: "tomato", nameEn: "Tomato", nameBn: "টমেটো", distressPricePerKg: 18, baseLossPct: 28 },
+  { id: "banana", nameEn: "Banana", nameBn: "কলা", distressPricePerKg: 22, baseLossPct: 20 },
+  { id: "guava", nameEn: "Guava", nameBn: "পেয়ারা", distressPricePerKg: 25, baseLossPct: 35 },
 ];
 
 export const HANDLING_MODES: {
   id: HandlingMode;
   label: string;
-  tempNote: string;
+  description: string;
+  effect: string;
 }[] = [
-  { id: "open_truck", label: "Open Truck", tempNote: "+4°C ambient" },
-  { id: "shaded_shed", label: "Shaded Shed", tempNote: "0°C ambient" },
-  { id: "cool_room", label: "Cool Room", tempNote: "Fixed 13°C" },
+  {
+    id: "open_truck",
+    label: "Open truck",
+    description: "On the road in the sun, about 4°C hotter than the air.",
+    effect: "Spoils fastest",
+  },
+  {
+    id: "shaded_shed",
+    label: "Shaded shed",
+    description: "Under a roof, at the outside temperature.",
+    effect: "Normal",
+  },
+  {
+    id: "cool_room",
+    label: "Cool room",
+    description: "Kept at a steady 13°C.",
+    effect: "Lasts longest",
+  },
 ];
 
 export const SIMULATED_SCANS: Record<
@@ -103,7 +97,7 @@ export const SIMULATED_SCANS: Record<
       windowMinHours: 64,
       windowMaxHours: 86,
       confidence: "High",
-      photoAgreementNote: "All 3 crate photos agree within ±6 pts",
+      photoAgreementNote: "All 3 photos agree (within 6 points)",
     },
     banana: {
       cropId: "banana",
@@ -113,7 +107,7 @@ export const SIMULATED_SCANS: Record<
       windowMinHours: 52,
       windowMaxHours: 70,
       confidence: "High",
-      photoAgreementNote: "All 3 crate photos agree within ±8 pts",
+      photoAgreementNote: "All 3 photos agree (within 8 points)",
     },
     guava: {
       cropId: "guava",
@@ -123,7 +117,7 @@ export const SIMULATED_SCANS: Record<
       windowMinHours: 78,
       windowMaxHours: 106,
       confidence: "High",
-      photoAgreementNote: "All 3 crate photos agree within ±5 pts",
+      photoAgreementNote: "All 3 photos agree (within 5 points)",
     },
   },
   aging: {
@@ -135,7 +129,7 @@ export const SIMULATED_SCANS: Record<
       windowMinHours: 35,
       windowMaxHours: 48,
       confidence: "High",
-      photoAgreementNote: "All 3 crate photos agree within ±9 pts",
+      photoAgreementNote: "All 3 photos agree (within 9 points)",
     },
     banana: {
       cropId: "banana",
@@ -145,7 +139,7 @@ export const SIMULATED_SCANS: Record<
       windowMinHours: 22,
       windowMaxHours: 34,
       confidence: "Medium",
-      photoAgreementNote: "Mid-crate pour showed +14 pt ripeness variance",
+      photoAgreementNote: "Middle of crate is riper than the top (14 points)",
     },
     guava: {
       cropId: "guava",
@@ -155,7 +149,7 @@ export const SIMULATED_SCANS: Record<
       windowMinHours: 28,
       windowMaxHours: 42,
       confidence: "Medium",
-      photoAgreementNote: "Random sample showed +13 pt bruising variance",
+      photoAgreementNote: "Random handful shows more bruising (13 points)",
     },
   },
 };
@@ -181,9 +175,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   // Tomato
   {
     id: "bid-tom-1",
-    name: "Dhaka Urban Superstore (Tier 1)",
+    name: "Dhaka Urban Superstore",
     tier: 1,
-    tierLabel: "Tier 1: Superstore (4+ days)",
+    tierLabel: "Supermarket",
     cropId: "tomato",
     bidPricePerKg: 58,
     transportCostPerKg: 6,
@@ -193,9 +187,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   },
   {
     id: "bid-tom-2",
-    name: "Karwan Wholesale & Horeca (Tier 2)",
+    name: "Karwan Wholesale & Horeca",
     tier: 2,
-    tierLabel: "Tier 2: Wholesaler / Horeca (2–4 days)",
+    tierLabel: "Wholesaler / restaurant",
     cropId: "tomato",
     bidPricePerKg: 46,
     transportCostPerKg: 4,
@@ -205,9 +199,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   },
   {
     id: "bid-tom-3",
-    name: "Gazipur Sauce & Puree Kitchen (Tier 3)",
+    name: "Gazipur Sauce & Puree Kitchen",
     tier: 3,
-    tierLabel: "Tier 3: Salvage Processor (<48h)",
+    tierLabel: "Processor (sauce & puree)",
     cropId: "tomato",
     bidPricePerKg: 34,
     transportCostPerKg: 3,
@@ -218,9 +212,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   // Banana
   {
     id: "bid-ban-1",
-    name: "Dhaka Retail Mart Chain (Tier 1)",
+    name: "Dhaka Retail Mart Chain",
     tier: 1,
-    tierLabel: "Tier 1: Superstore (4+ days)",
+    tierLabel: "Supermarket",
     cropId: "banana",
     bidPricePerKg: 54,
     transportCostPerKg: 5,
@@ -230,9 +224,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   },
   {
     id: "bid-ban-2",
-    name: "Banani Hotel & Cafe Supply (Tier 2)",
+    name: "Banani Hotel & Cafe Supply",
     tier: 2,
-    tierLabel: "Tier 2: Wholesaler / Horeca (2–4 days)",
+    tierLabel: "Wholesaler / restaurant",
     cropId: "banana",
     bidPricePerKg: 45,
     transportCostPerKg: 4,
@@ -242,9 +236,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   },
   {
     id: "bid-ban-3",
-    name: "Mirpur Bakery & Pulp Kitchen (Tier 3)",
+    name: "Mirpur Bakery & Pulp Kitchen",
     tier: 3,
-    tierLabel: "Tier 3: Salvage Bakery/Pulp (<48h)",
+    tierLabel: "Bakery & pulp kitchen",
     cropId: "banana",
     bidPricePerKg: 36,
     transportCostPerKg: 2,
@@ -255,9 +249,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   // Guava
   {
     id: "bid-gua-1",
-    name: "Gulshan Fresh Superstore (Tier 1)",
+    name: "Gulshan Fresh Superstore",
     tier: 1,
-    tierLabel: "Tier 1: Superstore (4+ days)",
+    tierLabel: "Supermarket",
     cropId: "guava",
     bidPricePerKg: 65,
     transportCostPerKg: 6,
@@ -267,9 +261,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   },
   {
     id: "bid-gua-2",
-    name: "Uttara Restaurant & Juice Bar (Tier 2)",
+    name: "Uttara Restaurant & Juice Bar",
     tier: 2,
-    tierLabel: "Tier 2: Wholesaler / Horeca (2–4 days)",
+    tierLabel: "Wholesaler / restaurant",
     cropId: "guava",
     bidPricePerKg: 52,
     transportCostPerKg: 4,
@@ -279,9 +273,9 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   },
   {
     id: "bid-gua-3",
-    name: "Savar Juice & Jam Kitchen (Tier 3)",
+    name: "Savar Juice & Jam Kitchen",
     tier: 3,
-    tierLabel: "Tier 3: Salvage Juice/Jam (<48h)",
+    tierLabel: "Juice & jam maker",
     cropId: "guava",
     bidPricePerKg: 39,
     transportCostPerKg: 3,
@@ -300,7 +294,7 @@ export const INITIAL_VERIFIED_LEDGER: VerifiedLedgerEntry[] = [
     weightKg: 350,
     shelfLifeWindow: "35–48 hours",
     windowMinHours: 35,
-    buyerName: "Gazipur Sauce & Puree Kitchen (Tier 3)",
+    buyerName: "Gazipur Sauce & Puree Kitchen",
     netProfitTk: 10850,
     verifiedAt: "Today, 10:15 AM",
   },

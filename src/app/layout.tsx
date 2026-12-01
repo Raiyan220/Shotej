@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Inter, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
+const bengali = Noto_Sans_Bengali({ subsets: ["bengali"], variable: "--font-bengali" });
 
 export const metadata: Metadata = {
-  title: "Najjodam (ন্যায্যদাম) — তাজা ঘড়ি | Round 1 Static Prototype",
+  title: "NajjoDam (ন্যায্যদাম) — Fresh-produce grading & buyer matching for Bangladesh",
   description:
-    "Sensor-free multi-crop AI shelf-life clock and net-profit B2B salvage routing for Bangladesh.",
+    "Hub agents photograph a crate with an ordinary phone. NajjoDam grades the produce, estimates how long it will stay fresh, and finds the buyer who pays the most after transport. Round 1 prototype for Aethermind 2026.",
 };
 
 export default function RootLayout({
@@ -16,10 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} bg-slate-50 text-slate-900 antialiased`}>
-        {children}
-      </body>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${bengali.variable}`}>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }
