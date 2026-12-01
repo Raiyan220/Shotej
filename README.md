@@ -1,34 +1,136 @@
-# NajjoDam (ন্যায্যদাম) — Fair price for fresh produce
+# Shotej (সতেজ) — Every crate has a clock
 
-> **Round 1 Static Frontend Prototype** for **Aethermind 2026 (BRAC University National Innovation Challenge)**.  
-> Hub agents photograph a crate with an ordinary phone. NajjoDam grades the produce, estimates how many hours it will stay fresh, and finds the buyer who pays the most after transport.
+**Fresh-produce grading and buyer matching for Bangladesh.** A hub agent at a rural market takes three photos of a crate with an ordinary phone. Shotej grades the produce, estimates how many hours it will stay fresh, and finds the buyer who pays the most after transport, before it spoils. Farmers stop being forced to sell cheap.
 
-**Track:** 01 · Agriculture (Agritech) **UN SDG targets:** 12.3 (primary, halve food loss), 2.3 (small-farmer income), 8.10 (access to finance, Phase 2)
+| | |
+|---|---|
+| **Competition** | Aethermind 2026, BRAC University National Innovation Challenge |
+| **Track** | 01 · Agriculture (Agritech) |
+| **UN SDG targets** | **12.3** halve food loss (primary) · **2.3** small-farmer income · **8.10** access to finance (Phase 2) |
+| **Round 1 status** | Interactive static prototype. All results and prices are **simulated** and labelled as such on every page. |
+| **Live prototype** | [add your Vercel link] |
+| **Pitch deck (PDF)** | [add your Google Drive link] |
+| **Video pitch** | [add your YouTube link] |
+| **License** | MIT |
 
-## Round 1 Compliance Notice
-Per Aethermind 2026 Section 5.3, this Round 1 submission is a **100% static frontend-only Next.js (App Router) + TypeScript + Tailwind CSS** prototype. All simulated demo data (Tomato, Banana, Guava, buyer bids, and SDG metrics) lives in `src/data/mockData.ts`. Live Edge AI (`onnxruntime-web`), `crops.json` Q10 physics, Open-Meteo weather forecasts, and Supabase sync will launch during the Dec 11–20 build sprint.
+> Working title during planning: *NajjoDam*. Renamed to **Shotej** (Bangla for "fresh") to avoid confusion with an unrelated market-price site.
 
-## Core Screens
-1. **Check a crate:** The season is detected from today's date (Rabi, Kharif-1, Kharif-2), with a manual override and an "all crops" view of an 18-crop catalogue. Pick one of the three checkable crops (Tomato, Banana, Guava), the batch weight and how the crate is kept, add 3 photos, and get a quality grade, freshness score and an estimate of how many hours it will stay fresh, shown on a timeline of which buyers can still take it. Each buyer pays by grade; buyers are ranked by value after transport, and those who don't take the grade or can't receive it in time are ruled out. The result also shows the farmer's gain over a forced sale and the Bangla SMS the farmer receives.
-2. **Buyer prices:** Editable price per kg for each buyer and each grade (empty = doesn't buy that grade). Changing a price re-ranks the buyers on the first tab straight away.
-3. **Certificate:** QR quality certificate with the hub area only (no farmer name, phone or GPS), and a simulated delivery confirmation that adds to the read-only sales record.
-4. **Impact:** Food saved from spoilage (UN SDG 12.3), extra farmer income per kg (SDG 2.3), and the sales history for future credit (SDG 8.10, Phase 2).
+---
 
-## Story Sections
-Alongside the interactive demo, the page explains the case for NajjoDam: the problem (cold-storage and transport gaps, crop-level losses with sources), how it works, who it helps (farmers, hub agents, buyers, processors), impact on Bangladesh (UN SDG 12.3, 2.3 and 8.10 with how each is measured, plus pilot and scale projections), market size and target customers, how it differs from other agritech tools, the business model, the planned technology (on-phone AI pipeline, shelf-life formula with a worked example, training datasets), and the roadmap.
+## 1. The problem
 
-## AI Model Plan
-The crop and freshness model (MobileNetV3-Small CNN, run in the browser with `onnxruntime-web`) is planned in [docs/ai-model-plan.md](docs/ai-model-plan.md). Under the Round 1 rules no AI/ML code is in the repo before Dec 11, 12:00 PM.
+Bangladesh grows enough food; it cannot sell perishable food **in time**.
 
-## Local Development
+- Over **90%** of cold storage holds potatoes; under **2%** of farm transport is refrigerated.
+- **20–44%** of fruit and vegetables are lost after harvest, worth **USD 1.3–2.6 billion a year**.
+- Farm-to-retail price gaps reach **200–300%**.
+
+*Source: Innovision Consulting / Embassy of the Kingdom of the Netherlands, Agro-Logistics System Mapping of Bangladesh (Feb 2026).*
+
+Launch crops and their losses: **tomato 28%**, **banana 20%** (highest supershop loss in Dhaka, 5%) *(IFPRI / BAU, 2024)*, **guava 30–50%** *(Sultana et al., PSTU, 2021)*.
+
+A farmer without cold storage cannot wait two days for a better offer. The middleman knows it, so the farmer sells at a deep discount or the produce rots. **The farmer loses to time, not to low prices.**
+
+## 2. The solution: how it works
+
+1. **Farmer** brings a crate to the local haat. No smartphone or app needed.
+2. **Hub agent** takes 3 live photos: top, middle, random handful (stops the "good fruit on top" trick).
+3. **On-phone AI** identifies the crop, rejects non-produce, and gives a **grade (A / B / C)** and **freshness score (0–100)**. Works offline.
+4. **Shelf-life engine** turns freshness, the weather forecast and the storage mode into **hours left**, with a confidence level.
+5. **Buyer router**: each buyer prices each grade. Buyers who don't take the grade, or can't receive it before it spoils, are ruled out; the rest are ranked by **price minus transport**.
+   Fresh (4+ days) → supermarkets · 2–4 days → wholesalers and restaurants · under 2 days → sauce, juice, jam and bakery processors.
+6. **Farmer gets a Bangla SMS** with the exact price.
+7. **QR quality certificate** travels with the crate (hub area only, no farmer name or GPS). Buyer scans it on delivery; payment is released from escrow.
+8. Every confirmed sale builds the farmer's **verified sales history** for future bank credit.
+
+Worked example in the prototype: older tomatoes (350 kg, grade B, open truck) last **35–48 hours**. The supermarket is ruled out (needs 62 h); the best buyer pays **৳14,700** after transport, versus **৳6,300** at a typical forced-sale price: **+৳8,400** for the farmer. *(Prices are sample figures.)*
+
+## 3. Where each Round 1 criterion is answered
+
+| Criterion (weight) | On the website | Key evidence |
+|---|---|---|
+| Problem statement & solution fit (30%) | *The problem*, *How it works*, interactive demo | Sourced loss figures; end-to-end demo from photos to buyer, SMS and certificate |
+| Market research & target audience (25%) | *Market and customers*, *Who it helps*, *Why Shotej* | Problem size vs serviceable market vs pilot; who pays, uses and benefits; comparison with other tool types |
+| Business model & scalability (20%) | *Business model*, *Market* (expansion) | 4% buyer fee + subscription; Year-1 and Year-3 monthly unit economics; asset-light hub expansion |
+| Technical feasibility & frontend mockup (15%) | *Technology*, interactive demo, [docs/ai-model-plan.md](docs/ai-model-plan.md) | On-phone CNN plan, shelf-life formula with worked example, named datasets, free tool stack |
+| UN SDG alignment (10%) | *Impact on Bangladesh* | Targets 12.3, 2.3, 8.10, each with how it is measured against a baseline |
+
+## 4. Market and business model
+
+- **Problem size:** USD 1.3–2.6 B lost a year (value lost, not revenue we can capture).
+- **Serviceable market:** 150 major collection haats × 25 t/day × 300 days × ৳45/kg = **৳5,062.5 crore of trade a year** (৳202.5 crore revenue at 4%).
+- **Year-1 pilot:** 2 hubs × 2 lots/day × 1 t = **৳6.48 crore of trade**, ৳28.3 lakh revenue including 2 subscriptions.
+- **Revenue:** farmers pay nothing; buyers pay **4%** per delivery plus optional **৳10,000/month** early alerts for produce with under 2 days left. Hub agents earn a flat **৳200 per lot**.
+
+| Per month | Year-1 pilot (2 hubs) | Year-3 plan (20 hubs) |
+|---|---|---|
+| Lots (1 t each) | 120 | 3,000 |
+| Revenue | ৳2.36 lakh | ৳56 lakh |
+| Operating costs | ৳1.15 lakh | ৳22 lakh |
+| Net contribution | ৳1.21 lakh (~51%) | ৳34 lakh (~61%) |
+
+*All market and financial figures are our projections at a blended wholesale price of ৳45/kg.*
+
+## 5. What is real and what is simulated
+
+| | Round 1 (now) | Build sprint (Dec 11–20) |
+|---|---|---|
+| User interface and full workflow | ✅ Working, interactive | Refined |
+| Grading and freshness results | Simulated sample results | MobileNetV3-Small CNN in the browser (onnxruntime-web) |
+| Shelf-life estimate | Simulated sample windows | Q10 formula with live Open-Meteo forecasts |
+| Buyer prices | Editable sample prices | Stored in a database (Supabase) |
+| Season detection and crop catalogue | ✅ Working (from the visitor's date) | Used as a hint for the AI |
+| Offline use | — | Service worker + IndexedDB queue |
+| QR certificate | Plain-text QR | Shareable certificate pages |
+
+## 6. Round 1 rule compliance
+
+- [x] Public GitHub repository created on or after Nov 25, 2026, under a member's personal account
+- [x] Open-source license (MIT)
+- [x] Static frontend only: no backend, database, API, weather calls or AI/ML code before Dec 11, 12:00 PM
+- [x] All demo data in [`src/data/mockData.ts`](src/data/mockData.ts); simulated results labelled on the page
+- [x] Specific UN SDG target named (12.3) with how it is measured
+- [x] AI tools disclosed below
+
+## 7. Project structure
+
+```
+src/
+  app/page.tsx               page layout and demo state
+  components/
+    SiteChrome.tsx           header, hero, how it works, footer
+    AtAGlance.tsx            one-screen summary
+    CheckCrate.tsx           crop picker (season-aware), result, buyers, farmer gain, SMS
+    OtherTabs.tsx            buyer prices, certificate, impact
+    StorySections.tsx        problem, who it helps, impact, comparison, business, roadmap
+    MarketAndTech.tsx        market and technology sections
+  data/mockData.ts           all simulated data (crops, seasons, buyers, scans)
+  lib/display.ts             buyer ranking, season detection, formatting
+docs/ai-model-plan.md        CNN plan for the build sprint
+```
+
+Run locally:
+
 ```bash
 npm install
 npm run dev
 ```
 
-## AI Tools Used (Section 7.2 Disclosure)
-- **Antigravity / Gemini:** Used for Round 1 Next.js + TypeScript + Tailwind UI scaffolding and `mockData.ts` structuring.
-- **Claude Code (Anthropic):** Used to review the Round 1 prototype and fix bugs (unique batch IDs per verified delivery, plain-text QR passport payload, SDG cards updating from the ledger, mobile scroll to scan result) to redesign the UI with plain-language labels, and to write the problem, impact, comparison, business-model, market, technology and roadmap sections, the seasonal crop catalogue, grade-based buyer prices, the farmer-gain and SMS previews, and the AI model plan document.
+## 8. Sources
+
+- Innovision Consulting / Embassy of the Kingdom of the Netherlands (Feb 2026). *Agro-Logistics System Mapping of Bangladesh*, Executive Summary.
+- IFPRI / Bangladesh Agricultural University (Apr 2024). Value-chain loss study, N = 2,457.
+- Sultana et al. (2021). Post-harvest loss of guava, Patuakhali Science and Technology University.
+- Datasets (planned for training): SAU Dhaka Tomato dataset (*Data in Brief*, 2023); FruitNet; Banana & Guava quality dataset (2024).
+- UC Davis Postharvest Technology Center: respiration-based Q10 values (shelf-life defaults, tuned with pilot data).
+
+## 9. AI tools used (Section 7.2 disclosure)
+
+- **Antigravity / Gemini:** Round 1 Next.js + TypeScript + Tailwind scaffolding and `mockData.ts` structure.
+- **Claude Code (Anthropic):** reviewed the prototype and fixed bugs; redesigned the UI with plain-language labels; wrote the problem, impact, market, comparison, business, technology, roadmap and at-a-glance sections; built the seasonal crop catalogue, grade-based buyer prices, farmer-gain and SMS previews; wrote the AI model plan and this README; renamed the project to Shotej.
+
+No AI-generated images, audio or video are used on the site.
 
 ## License
+
 MIT License — see [LICENSE](./LICENSE).

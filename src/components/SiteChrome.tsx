@@ -25,12 +25,12 @@ export function Logo({ light = false }: { light?: boolean }) {
             light ? "text-white" : "text-brand-900"
           }`}
         >
-          NajjoDam
+          Shotej
         </span>
         <span
           className={`text-[11px] ${light ? "block text-brand-200" : "hidden text-stone-500 sm:block"}`}
         >
-          ন্যায্যদাম · Fair price for fresh produce
+          সতেজ · Fresh produce, fair price
         </span>
       </span>
     </div>
@@ -118,7 +118,7 @@ export function Hero() {
             Know how long a crate will stay fresh, and who should buy it before it spoils.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-brand-100 sm:text-lg">
-            A hub agent takes three photos of a crate with an ordinary phone. NajjoDam grades the
+            A hub agent takes three photos of a crate with an ordinary phone. Shotej grades the
             produce, estimates how many hours it has left, and finds the buyer who pays the most
             after transport. Farmers stop panic-selling at a loss.
           </p>

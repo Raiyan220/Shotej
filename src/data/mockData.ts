@@ -357,7 +357,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
 
 export const INITIAL_VERIFIED_LEDGER: VerifiedLedgerEntry[] = [
   {
-    batchId: "NJ-BOG-2026-041",
+    batchId: "SJ-BOG-2026-041",
     hubLocation: "Bogura Hub #04",
     cropName: "Tomato (টমেটো)",
     grade: "Grade B",

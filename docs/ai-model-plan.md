@@ -1,4 +1,4 @@
-# NajjoDam AI model plan: crop and freshness detection
+# Shotej AI model plan: crop and freshness detection
 
 > **Round 1 rule:** Aethermind 2026 does not allow AI/ML, backend or API code in the repo before
 > **Dec 11, 12:00 PM**. This file is a plan only. Training scripts, the model file and the browser

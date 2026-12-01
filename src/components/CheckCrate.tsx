@@ -410,8 +410,8 @@ function FarmerOutcome({
   const gainTotal = gainPerKg * weightKg;
 
   const smsBn = best
-    ? `ন্যায্যদাম: ${best.name} আপনার ${bnNumber(weightKg)} কেজি ${crop.nameBn} (গ্রেড ${letter}) কিনবে। দাম: ৳${bnNumber(best.netPerKg)}/কেজি (পরিবহন খরচ বাদে)। মোট: ৳${bnNumber(best.netProfitTk)}। ডেলিভারি নিশ্চিত হলে টাকা পাবেন।`
-    : `ন্যায্যদাম: আপনার ${bnNumber(weightKg)} কেজি ${crop.nameBn} সময়মতো নেওয়ার মতো কোনো ক্রেতা এখন নেই। হাব এজেন্ট আপনাকে ফোন করবেন।`;
+    ? `সতেজ: ${best.name} আপনার ${bnNumber(weightKg)} কেজি ${crop.nameBn} (গ্রেড ${letter}) কিনবে। দাম: ৳${bnNumber(best.netPerKg)}/কেজি (পরিবহন খরচ বাদে)। মোট: ৳${bnNumber(best.netProfitTk)}। ডেলিভারি নিশ্চিত হলে টাকা পাবেন।`
+    : `সতেজ: আপনার ${bnNumber(weightKg)} কেজি ${crop.nameBn} সময়মতো নেওয়ার মতো কোনো ক্রেতা এখন নেই। হাব এজেন্ট আপনাকে ফোন করবেন।`;
   const smsEn = best
     ? `${best.name} will buy your ${weightKg} kg of ${cropPlural(crop.nameEn)} (grade ${letter}). Price: ৳${best.netPerKg}/kg after transport. Total: ${taka(best.netProfitTk)}. You are paid once delivery is confirmed.`
     : `No buyer can take your ${weightKg} kg of ${cropPlural(crop.nameEn)} in time right now. The hub agent will call you.`;
@@ -430,7 +430,7 @@ function FarmerOutcome({
                 <dd className="font-medium text-stone-700">{taka(crop.distressPricePerKg)}/kg</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-stone-500">With NajjoDam (after transport)</dt>
+                <dt className="text-stone-500">With Shotej (after transport)</dt>
                 <dd className="font-medium text-stone-900">{taka(best.netPerKg)}/kg</dd>
               </div>
             </dl>

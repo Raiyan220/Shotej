@@ -53,7 +53,7 @@ const SEGMENTS = [
     role: "Who uses it",
     who: "Hub agents at Upazila haats",
     detail:
-      "People who already collect crates from farmers at rural markets. NajjoDam gives them a grading tool and a flat fee per lot.",
+      "People who already collect crates from farmers at rural markets. Shotej gives them a grading tool and a flat fee per lot.",
   },
   {
     role: "Who benefits most",
@@ -77,7 +77,7 @@ export function MarketSection() {
         <SectionHeading eyebrow="Market and customers" title="A large, underserved market we can reach through existing haats">
           <p>
             We don&apos;t need to build warehouses or sign up farmers one by one. The hubs, the
-            agents and the buyers already exist; NajjoDam makes the trade between them faster and
+            agents and the buyers already exist; Shotej makes the trade between them faster and
             fairer. Figures below use a blended wholesale price of ৳45/kg.
           </p>
         </SectionHeading>

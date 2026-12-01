@@ -268,7 +268,7 @@ const SDGS = [
     name: "Responsible consumption: halve food loss",
     role: "Primary goal",
     what: "Produce with under 2 days left goes to processors instead of rotting.",
-    measure: "Kilograms saved, compared with the hub's own spoilage rate before NajjoDam.",
+    measure: "Kilograms saved, compared with the hub's own spoilage rate before Shotej.",
     color: "bg-[#BF8B2E]",
   },
   {
@@ -298,7 +298,7 @@ export function ImpactSection() {
         <SectionHeading eyebrow="Impact on Bangladesh" title="Measured against real targets, not slogans" light>
           <p>
             Each UN Sustainable Development Goal target is tracked with a number from real
-            deliveries, compared with what would have happened without NajjoDam.
+            deliveries, compared with what would have happened without Shotej.
           </p>
         </SectionHeading>
 
@@ -320,7 +320,7 @@ export function ImpactSection() {
               </div>
               <div className="space-y-4 p-6 text-sm">
                 <div>
-                  <p className="font-semibold text-brand-200">How NajjoDam helps</p>
+                  <p className="font-semibold text-brand-200">How Shotej helps</p>
                   <p className="mt-1 text-brand-50">{s.what}</p>
                 </div>
                 <div>
@@ -359,7 +359,7 @@ export function ImpactSection() {
                 tag: "The national gap",
                 value: "$1.3–2.6B",
                 label: "lost to post-harvest waste each year",
-                note: "The problem NajjoDam addresses (Innovision / EKN, 2026).",
+                note: "The problem Shotej addresses (Innovision / EKN, 2026).",
               },
             ].map((m) => (
               <div key={m.tag} className="rounded-2xl bg-white p-5 text-stone-900">
@@ -388,6 +388,8 @@ const COMPARE: { feature: string; us: Cell; price: Cell; disease: Cell; trading:
   { feature: "No sensors, cold rooms or warehouses needed", us: true, price: true, disease: true, trading: false },
   { feature: "Works with weak or no internet", us: true, price: false, disease: "Some", trading: false },
   { feature: "Farmer needs no smartphone", us: true, price: false, disease: false, trading: "Varies" },
+  { feature: "Grades quality from photos", us: true, price: false, disease: "Disease only", trading: "By hand" },
+  { feature: "Shows daily market prices", us: "Phase 2", price: true, disease: false, trading: "Some" },
 ];
 
 function CellMark({ value }: { value: Cell }) {
@@ -416,10 +418,10 @@ export function WhyDifferent() {
   return (
     <section id="why" className="scroll-mt-16 bg-canvas">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <SectionHeading eyebrow="Why NajjoDam" title="Not another price tracker or disease app">
+        <SectionHeading eyebrow="Why Shotej" title="Not another price tracker or disease app">
           <p>
             Most agritech tools tell farmers the price or diagnose a sick plant. Neither solves the
-            real problem: produce that will spoil before it&apos;s sold. NajjoDam is a light layer
+            real problem: produce that will spoil before it&apos;s sold. Shotej is a light layer
             that plugs into hubs and buyers that already exist, so it complements services like
             iFarmer, Fashol and Agroshift rather than competing with them.
           </p>
@@ -430,7 +432,7 @@ export function WhyDifferent() {
             <thead>
               <tr className="border-b border-stone-200 text-left text-xs text-stone-500">
                 <th className="px-5 py-4 font-medium">What it does</th>
-                <th className="bg-brand-50 px-4 py-4 text-center font-semibold text-brand-800">NajjoDam</th>
+                <th className="bg-brand-50 px-4 py-4 text-center font-semibold text-brand-800">Shotej</th>
                 <th className="px-4 py-4 text-center font-medium">Price-tracker apps</th>
                 <th className="px-4 py-4 text-center font-medium">Crop-disease apps</th>
                 <th className="px-4 py-4 text-center font-medium">Warehouse trading platforms</th>
@@ -493,7 +495,7 @@ export function BusinessModel() {
             </p>
             <p className="mt-3">
               Payment goes through escrow and is released 1–2 days after the buyer scans the QR
-              certificate, so NajjoDam never has to pre-pay farmers out of its own pocket.
+              certificate, so Shotej never has to pre-pay farmers out of its own pocket.
             </p>
           </SectionHeading>
         </div>
@@ -560,8 +562,8 @@ const ROADMAP = [
   },
   {
     when: "Phase 2",
-    title: "Mango and farmer credit",
-    body: "Mango for the summer season, and verified sales histories that banks can use for lending.",
+    title: "Mango, credit and market prices",
+    body: "Mango for the summer season, verified sales histories that banks can use for lending, and daily government market prices (DAM) as a fair-price check for every offer.",
     status: "Planned",
   },
 ];

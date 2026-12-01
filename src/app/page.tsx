@@ -19,6 +19,7 @@ import { CheckCrate } from "@/components/CheckCrate";
 import { BuyerPrices, Certificate, Impact } from "@/components/OtherTabs";
 import { Hero, HowItWorks, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { MarketSection, TechnologySection } from "@/components/MarketAndTech";
+import { AtAGlance } from "@/components/AtAGlance";
 import {
   BusinessModel,
   ImpactSection,
@@ -39,7 +40,7 @@ const TABS: { id: TabId; label: string; icon: typeof ScanSearch }[] = [
 
 type PhotoSlot = "top" | "mid" | "random";
 
-export default function NajjodamPrototype() {
+export default function ShotejPrototype() {
   const [activeTab, setActiveTab] = useState<TabId>("scan");
 
   // Check a crate
@@ -64,7 +65,7 @@ export default function NajjodamPrototype() {
   // Certificate and sales record
   const [ledger, setLedger] = useState<VerifiedLedgerEntry[]>(INITIAL_VERIFIED_LEDGER);
   const [batchSeq, setBatchSeq] = useState(42);
-  const batchId = `NJ-BOG-2026-${String(batchSeq).padStart(3, "0")}`;
+  const batchId = `SJ-BOG-2026-${String(batchSeq).padStart(3, "0")}`;
   const [justVerified, setJustVerified] = useState(false);
 
   const currentCrop = CROPS.find((c) => c.id === selectedCrop) ?? CROPS[0];
@@ -141,6 +142,7 @@ export default function NajjodamPrototype() {
       <SiteHeader />
       <main className="flex-1">
         <Hero />
+        <AtAGlance />
         <ProblemSection />
         <HowItWorks />
 

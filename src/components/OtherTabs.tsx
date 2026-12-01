@@ -152,7 +152,7 @@ export function Certificate({
         <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
           <div className="bg-brand-800 px-5 py-4 text-white">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-200">
-              NajjoDam
+              Shotej
             </p>
             <h3 className="font-display text-xl font-semibold">Quality certificate</h3>
             <p className="text-xs text-brand-200">Travels with the crate. The buyer scans it on delivery.</p>
@@ -164,7 +164,7 @@ export function Certificate({
                 {/* Round 1 has no live certificate pages, so the QR holds the details as plain text */}
                 <QRCodeSVG
                   value={[
-                    "NajjoDam Quality Certificate (Round 1 mockup)",
+                    "Shotej Quality Certificate (Round 1 mockup)",
                     `Batch: ${batchId}`,
                     "Hub: Bogura Hub #04",
                     `Crop: ${crop.nameEn}`,
