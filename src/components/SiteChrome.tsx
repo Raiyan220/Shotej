@@ -1,6 +1,7 @@
 import { ArrowRight, Camera, Handshake, Hourglass, Info, ScanSearch } from "lucide-react";
 import Image from "next/image";
 import { LanguageSwitch, useT } from "@/lib/i18n";
+import { CropIcon } from "./CropIcon";
 
 export function Logo({ light = false }: { light?: boolean }) {
   const { t } = useT();
@@ -52,13 +53,13 @@ export function SiteHeader() {
           <p>
             {t(
               <>
-                <span className="font-medium text-white">Round 1 demo (static prototype):</span> the
-                real AI and live data are added from Dec 11. All results and prices here are sample
-                numbers.
+                <span className="font-medium text-white">Demo version (static prototype):</span> all
+                results and prices here are sample numbers. The real AI and live data are added from
+                Dec 11.
               </>,
               <>
-                <span className="font-medium text-white">রাউন্ড ১ ডেমো (স্ট্যাটিক প্রোটোটাইপ):</span>{" "}
-                আসল এআই ও লাইভ তথ্য যোগ হবে ১১ ডিসেম্বর থেকে। এখানের সব ফলাফল ও দাম নমুনা সংখ্যা।
+                <span className="font-medium text-white">ডেমো সংস্করণ (স্ট্যাটিক প্রোটোটাইপ):</span>{" "}
+                এখানের সব ফলাফল ও দাম নমুনা সংখ্যা। আসল এআই ও লাইভ তথ্য যোগ হবে ১১ ডিসেম্বর থেকে।
               </>
             )}
           </p>
@@ -90,6 +91,90 @@ export function SiteHeader() {
   );
 }
 
+/** Sample phone screen in the hero: shows the freshness result at a glance. */
+function HeroPhone() {
+  const { t } = useT();
+  return (
+    <div className="relative mx-auto w-full max-w-[330px]">
+      <div className="absolute -left-10 top-28 z-10 hidden rounded-xl bg-white px-3 py-2 text-xs font-semibold text-brand-900 shadow-lg ring-1 ring-stone-200 xl:block">
+        <span className="block text-[10px] font-medium uppercase tracking-wide text-stone-500">
+          {t("Checked with", "যাচাই হয়েছে")}
+        </span>
+        {t("3 photos · any phone", "৩টি ছবি · যেকোনো ফোন")}
+      </div>
+
+      <div className="rounded-[2.4rem] border-[9px] border-stone-950 bg-stone-950 shadow-2xl shadow-black/40">
+        <div className="overflow-hidden rounded-[1.85rem] bg-canvas text-stone-900">
+          <div className="flex items-center justify-between bg-white px-5 pb-3 pt-4">
+            <span className="text-sm font-semibold">{t("Crate check", "ঝুড়ি যাচাই")}</span>
+            <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-500">
+              {t("Sample", "নমুনা")}
+            </span>
+          </div>
+
+          <div className="space-y-3 p-4">
+            <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+              <CropIcon crop="tomato" className="h-10 w-10" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{t("Tomato · 350 kg", "টমেটো · ৩৫০ কেজি")}</p>
+                <p className="text-xs text-stone-500">{t("Going by open truck", "খোলা ট্রাকে যাবে")}</p>
+              </div>
+              <span className="rounded-lg bg-amber-50 px-2 py-1 text-sm font-bold text-amber-700 ring-1 ring-amber-200">
+                {t("Grade B", "গ্রেড B")}
+              </span>
+            </div>
+
+            <div className="rounded-2xl bg-brand-900 p-4 text-white">
+              <p className="text-xs text-brand-200">{t("Stays fresh for", "তাজা থাকবে")}</p>
+              <p className="font-display text-4xl font-semibold leading-tight">
+                {t("35–48", "৩৫–৪৮")}{" "}
+                <span className="text-lg font-medium text-brand-200">{t("hours", "ঘণ্টা")}</span>
+              </p>
+              <div className="relative mt-3 h-2 overflow-hidden rounded-full bg-white/15">
+                <div className="absolute inset-y-0 left-0 w-[33%] rounded-full bg-gradient-to-r from-red-400 to-amber-300" />
+              </div>
+              <div className="mt-1.5 flex justify-between text-[10px] text-brand-300">
+                <span>{t("Now", "এখন")}</span>
+                <span>{t("2 days", "২ দিন")}</span>
+                <span>{t("6 days", "৬ দিন")}</span>
+              </div>
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-500/20 px-2.5 py-1 text-xs font-semibold text-red-100">
+                <span className="h-1.5 w-1.5 rounded-full bg-red-300" />
+                {t("Sell within 2 days", "২ দিনের মধ্যে বিক্রি করুন")}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white p-3 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                  {t("Best buyer", "সেরা ক্রেতা")}
+                </span>
+                <span className="rounded-full bg-brand-700 px-2 py-0.5 text-[10px] font-semibold text-white">
+                  {t("Can collect in time", "সময়মতো নিতে পারবে")}
+                </span>
+              </div>
+              <p className="mt-1 text-sm font-semibold">Karwan Wholesale</p>
+              <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                <span className="font-display text-2xl font-semibold text-brand-800">
+                  {t("৳14,700", "৳১৪,৭০০")}
+                </span>
+                <span className="text-right text-[11px] font-semibold text-brand-700">
+                  {t("+৳8,400 vs a hurried sale", "তাড়াহুড়োর চেয়ে +৳৮,৪০০")}
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-2xl rounded-tl-sm bg-brand-50 px-3 py-2 text-[11px] leading-relaxed text-brand-900">
+              <span className="font-semibold">{t("SMS to farmer:", "কৃষকের এসএমএস:")}</span>{" "}
+              <span lang="bn">সতেজ: আপনার ৩৫০ কেজি টমেটো ৳৪২/কেজি দরে বিক্রি হবে। মোট ৳১৪,৭০০।</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Hero() {
   const { t } = useT();
   const stats = [
@@ -113,6 +198,11 @@ export function Hero() {
     },
   ];
 
+  const chips = [
+    t("Works on any phone", "যেকোনো ফোনে চলে"),
+    t("Bangla SMS for farmers", "কৃষকের জন্য বাংলা এসএমএস"),
+  ];
+
   return (
     <section id="top" className="relative overflow-hidden bg-brand-900 text-white">
       <div
@@ -123,24 +213,20 @@ export function Hero() {
             "radial-gradient(60rem 30rem at 85% -10%, rgba(141,186,151,.35), transparent 60%), radial-gradient(40rem 25rem at -10% 110%, rgba(232,181,46,.18), transparent 60%)",
         }}
       />
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-20">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-12 pt-14 sm:px-6 lg:grid-cols-12 lg:pb-14 lg:pt-16">
         <div className="lg:col-span-7">
           <div className="mb-6 flex flex-wrap gap-2 text-xs font-medium">
-            <span className="rounded-full bg-white/10 px-3 py-1 text-white ring-1 ring-inset ring-white/20">
-              Aethermind 2026
-            </span>
-            <span className="rounded-full bg-white/10 px-3 py-1 text-white ring-1 ring-inset ring-white/20">
-              {t("Track 01 · Agriculture", "ট্র্যাক ০১ · কৃষি")}
-            </span>
             <span className="rounded-full bg-[#BF8B2E] px-3 py-1 text-white">
               {t("UN SDG 12.3 · Cut food waste", "জাতিসংঘ SDG ১২.৩ · খাদ্য অপচয় কমানো")}
             </span>
+            {chips.map((c) => (
+              <span key={c} className="rounded-full bg-white/10 px-3 py-1 text-white ring-1 ring-inset ring-white/20">
+                {c}
+              </span>
+            ))}
           </div>
           <p className="text-sm font-medium uppercase tracking-[0.14em] text-brand-200">
-            {t(
-              "For farmers, local markets and buyers in Bangladesh",
-              "বাংলাদেশের কৃষক, হাট ও ক্রেতাদের জন্য"
-            )}
+            {t("Know how long your crops will stay fresh", "জানুন আপনার ফসল কতক্ষণ তাজা থাকবে")}
           </p>
           <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.15] tracking-tight sm:text-5xl">
             {t(
@@ -162,30 +248,34 @@ export function Hero() {
               {t("Try the demo", "ডেমো দেখুন")} <ArrowRight className="h-4 w-4" />
             </a>
             <a
-              href="#impact"
+              href="#how"
               className="inline-flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 hover:bg-white/10"
             >
-              {t("See the impact", "প্রভাব দেখুন")}
+              {t("How it works", "কীভাবে কাজ করে")}
             </a>
           </div>
         </div>
 
-        <div className="lg:col-span-5 lg:pt-6">
-          <dl className="divide-y divide-white/10 rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
-            {stats.map((s) => (
-              <div key={s.label} className="flex items-baseline gap-4 px-6 py-5">
-                <dt className="w-32 shrink-0 whitespace-nowrap font-display text-3xl font-semibold text-white">
-                  {s.value}
-                </dt>
-                <dd className="text-sm leading-snug text-brand-100">{s.label}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-3 text-xs text-brand-300">
-            {t("Source", "সূত্র")}: Innovision Consulting / Embassy of the Kingdom of the Netherlands,
-            Agro-Logistics System Mapping of Bangladesh (Feb 2026).
-          </p>
+        <div className="lg:col-span-5">
+          <HeroPhone />
         </div>
+      </div>
+
+      <div className="relative border-t border-white/10 bg-black/10">
+        <dl className="mx-auto grid max-w-6xl gap-4 px-4 py-6 sm:grid-cols-3 sm:px-6">
+          {stats.map((s) => (
+            <div key={s.label} className="flex items-baseline gap-3">
+              <dt className="shrink-0 whitespace-nowrap font-display text-2xl font-semibold text-white">
+                {s.value}
+              </dt>
+              <dd className="text-sm leading-snug text-brand-100">{s.label}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mx-auto max-w-6xl px-4 pb-5 text-[11px] text-brand-300 sm:px-6">
+          {t("Source", "সূত্র")}: Innovision Consulting / Embassy of the Kingdom of the Netherlands,
+          Agro-Logistics System Mapping of Bangladesh (Feb 2026).
+        </p>
       </div>
     </section>
   );
