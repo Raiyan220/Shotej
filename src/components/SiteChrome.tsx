@@ -56,12 +56,13 @@ export function SiteHeader() {
           <Logo />
           <nav className="hidden items-center gap-6 text-sm font-medium text-stone-600 lg:flex">
             {[
-              ["#problem", "The problem"],
-              ["#how", "How it works"],
-              ["#who", "Who it helps"],
+              ["#problem", "Problem"],
+              ["#how", "Solution"],
+              ["#demo", "Demo"],
+              ["#market", "Market"],
               ["#impact", "Impact"],
-              ["#why", "Why NajjoDam"],
-              ["#business", "Business model"],
+              ["#business", "Business"],
+              ["#technology", "Technology"],
             ].map(([href, label]) => (
               <a key={href} href={href} className="hover:text-brand-800">
                 {label}
@@ -99,6 +100,17 @@ export function Hero() {
       />
       <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-7">
+          <div className="mb-6 flex flex-wrap gap-2 text-xs font-medium">
+            <span className="rounded-full bg-white/10 px-3 py-1 text-white ring-1 ring-inset ring-white/20">
+              Aethermind 2026
+            </span>
+            <span className="rounded-full bg-white/10 px-3 py-1 text-white ring-1 ring-inset ring-white/20">
+              Track 01 · Agritech
+            </span>
+            <span className="rounded-full bg-[#BF8B2E] px-3 py-1 text-white">
+              UN SDG Target 12.3 · halve food loss
+            </span>
+          </div>
           <p className="text-sm font-medium uppercase tracking-[0.14em] text-brand-200">
             For collection hubs and produce buyers in Bangladesh
           </p>

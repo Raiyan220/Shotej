@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 import { CropIcon } from "./CropIcon";
 
 /* Shared section heading */
-function SectionHeading({
+export function SectionHeading({
   eyebrow,
   title,
   children,
@@ -52,7 +52,7 @@ function SectionHeading({
   );
 }
 
-function Source({ children }: { children: ReactNode }) {
+export function Source({ children }: { children: ReactNode }) {
   return <p className="mt-2 text-[11px] leading-snug text-stone-400">{children}</p>;
 }
 
@@ -350,10 +350,10 @@ export function ImpactSection() {
                 note: "2 hubs × 2 lots a day × 1 tonne. ৳6.48 crore of trade.",
               },
               {
-                tag: "At scale",
-                value: "৳5,062 Cr",
-                label: "of trade a year through 150 hubs",
-                note: "150 haats × 25 t a day × 300 days, in Bogura, Rajshahi, Jessore and more.",
+                tag: "Rural jobs",
+                value: "৳2.9 lakh",
+                label: "a year paid to local hub agents in the pilot",
+                note: "1,440 lots × ৳200 flat fee, earned in the village, not in Dhaka. Grows to ৳72 lakh a year at 20 hubs.",
               },
               {
                 tag: "The national gap",

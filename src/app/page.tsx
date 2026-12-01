@@ -18,6 +18,7 @@ import { rankBuyers } from "@/lib/display";
 import { CheckCrate } from "@/components/CheckCrate";
 import { BuyerPrices, Certificate, Impact } from "@/components/OtherTabs";
 import { Hero, HowItWorks, SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { MarketSection, TechnologySection } from "@/components/MarketAndTech";
 import {
   BusinessModel,
   ImpactSection,
@@ -234,9 +235,11 @@ export default function NajjodamPrototype() {
         </section>
 
         <WhoItHelps />
+        <MarketSection />
         <ImpactSection />
         <WhyDifferent />
         <BusinessModel />
+        <TechnologySection />
         <Roadmap />
       </main>
       <SiteFooter />
