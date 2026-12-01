@@ -44,6 +44,7 @@ export interface VerifiedLedgerEntry {
   grade: QualityGrade;
   weightKg: number;
   shelfLifeWindow: string;
+  windowMinHours: number;
   buyerName: string;
   netProfitTk: number;
   verifiedAt: string;
@@ -298,6 +299,7 @@ export const INITIAL_VERIFIED_LEDGER: VerifiedLedgerEntry[] = [
     grade: "Grade B",
     weightKg: 350,
     shelfLifeWindow: "35–48 hours",
+    windowMinHours: 35,
     buyerName: "Gazipur Sauce & Puree Kitchen (Tier 3)",
     netProfitTk: 10850,
     verifiedAt: "Today, 10:15 AM",

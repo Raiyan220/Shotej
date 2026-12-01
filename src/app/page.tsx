@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Camera,
@@ -61,8 +61,10 @@ export default function NajjodamPrototype() {
   const [ledger, setLedger] = useState<VerifiedLedgerEntry[]>(
     INITIAL_VERIFIED_LEDGER
   );
-  const [batchId] = useState("NJ-BOG-2026-042");
+  const [batchSeq, setBatchSeq] = useState(42);
+  const batchId = `NJ-BOG-2026-${String(batchSeq).padStart(3, "0")}`;
   const [justVerified, setJustVerified] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const currentCrop = useMemo(
     () => CROPS.find((c) => c.id === selectedCrop) ?? CROPS[0],
@@ -94,6 +96,16 @@ export default function NajjodamPrototype() {
 
   const topBuyer = rankedRoutes.find((r) => r.fitsWindow) ?? rankedRoutes[0];
 
+  // SDG cards start from the seeded totals and grow with deliveries verified in this session
+  const sessionEntries = ledger.slice(0, ledger.length - INITIAL_VERIFIED_LEDGER.length);
+  const sdgDivertedKg =
+    SDG_IMPACT_METRICS.sdg123DivertedKg +
+    sessionEntries
+      .filter((e) => e.windowMinHours < 48)
+      .reduce((sum, e) => sum + e.weightKg, 0);
+  const sdgBatchesVerified =
+    SDG_IMPACT_METRICS.totalBatchesVerified + sessionEntries.length;
+
   const handleLoadSample = (preset: "fresh" | "aging") => {
     setSamplePreset(preset);
     setPhotos({
@@ -119,6 +131,10 @@ export default function NajjodamPrototype() {
     setTimeout(() => {
       setScanResult(getSimulatedScan(samplePreset, selectedCrop, handlingMode));
       setIsScanning(false);
+      // On phones the result sits below the button, so bring it into view
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }, 1000);
   };
 
@@ -138,11 +154,14 @@ export default function NajjodamPrototype() {
       grade: scanResult.grade,
       weightKg: batchWeightKg,
       shelfLifeWindow: `${scanResult.windowMinHours}–${scanResult.windowMaxHours} hours`,
+      windowMinHours: scanResult.windowMinHours,
       buyerName: topBuyer ? topBuyer.name : "Local Salvage Buyer",
       netProfitTk: topBuyer ? topBuyer.netProfitTk : 0,
       verifiedAt: "Just now (Simulated)",
     };
     setLedger((prev) => [newEntry, ...prev]);
+    // Each verified delivery closes its batch; the next passport gets a new ID
+    setBatchSeq((n) => n + 1);
     setJustVerified(true);
     setTimeout(() => setJustVerified(false), 3000);
   };
@@ -370,7 +389,7 @@ export default function NajjodamPrototype() {
             </div>
 
             {/* Right Column: Clock & Routing */}
-            <div className="lg:col-span-7 space-y-5">
+            <div ref={resultRef} className="lg:col-span-7 space-y-5 scroll-mt-4">
               {/* Shelf-Life Clock Card */}
               <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -593,8 +612,17 @@ export default function NajjodamPrototype() {
               </div>
 
               <div className="p-4 bg-white border-2 border-emerald-700 rounded-xl shadow-sm">
+                {/* Round 1 has no /passport pages, so the QR holds the passport
+                    as plain text: any phone camera shows it without a broken link. */}
                 <QRCodeSVG
-                  value={`https://najjodam.vercel.app/passport/${batchId}?crop=${selectedCrop}&grade=${scanResult.grade}`}
+                  value={[
+                    "NajjoDam QR Quality Passport (Round 1 mockup)",
+                    `Batch: ${batchId}`,
+                    "Hub: Bogura Hub #04",
+                    `Crop: ${currentCrop.nameEn}`,
+                    `Grade: ${scanResult.grade}`,
+                    `Shelf-life: ${scanResult.windowMinHours}-${scanResult.windowMaxHours} h (${scanResult.confidence} confidence)`,
+                  ].join("\n")}
                   size={160}
                 />
               </div>
@@ -699,12 +727,13 @@ export default function NajjodamPrototype() {
                   Post-Harvest Loss Reduction
                 </h3>
                 <div className="text-3xl font-extrabold text-emerald-700 mt-3">
-                  {SDG_IMPACT_METRICS.sdg123DivertedKg.toLocaleString()} kg
+                  {sdgDivertedKg.toLocaleString()} kg
                 </div>
                 <p className="text-xs text-slate-600 mt-2">
                   &lt;48h produce routed to salvage buyers vs.{" "}
                   {SDG_IMPACT_METRICS.sdg123BaselineSpoilagePct}% hub baseline
-                  spoilage rate.
+                  spoilage rate, across {sdgBatchesVerified} QR-verified batches
+                  (simulated).
                 </p>
               </div>
 

@@ -20,6 +20,7 @@ npm run dev
 
 ## AI Tools Used (Section 7.2 Disclosure)
 - **Antigravity / Gemini:** Used for Round 1 Next.js + TypeScript + Tailwind UI scaffolding and `mockData.ts` structuring.
+- **Claude Code (Anthropic):** Used to review the Round 1 prototype and fix bugs (unique batch IDs per verified delivery, plain-text QR passport payload, SDG cards updating from the ledger, mobile scroll to scan result).
 
 ## License
 MIT License — see [LICENSE](./LICENSE).
