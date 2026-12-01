@@ -1,6 +1,7 @@
 export type CropId = "tomato" | "banana" | "guava";
 export type HandlingMode = "open_truck" | "shaded_shed" | "cool_room";
 export type QualityGrade = "Grade A" | "Grade B" | "Grade C-Salvage";
+export type GradeLetter = "A" | "B" | "C";
 export type ConfidenceLevel = "High" | "Medium" | "Low";
 export type BuyerTier = 1 | 2 | 3;
 
@@ -12,13 +13,16 @@ export interface CropInfo {
   baseLossPct: number;
 }
 
+/** Price per kg for each grade. null = this buyer does not take that grade. */
+export type GradePrices = Record<GradeLetter, number | null>;
+
 export interface BuyerBid {
   id: string;
   name: string;
   tier: BuyerTier;
   tierLabel: string;
   cropId: CropId;
-  bidPricePerKg: number;
+  prices: GradePrices;
   transportCostPerKg: number;
   transitHours: number;
   bufferHours: number;
@@ -52,11 +56,73 @@ export interface VerifiedLedgerEntry {
 export const MOCKUP_BADGE_TEXT =
   "Round 1 Static Mockup — Live Edge AI & Sync Launches Dec 11";
 
+/** The three crops the grading AI will support at launch. */
 export const CROPS: CropInfo[] = [
   { id: "tomato", nameEn: "Tomato", nameBn: "টমেটো", distressPricePerKg: 18, baseLossPct: 28 },
   { id: "banana", nameEn: "Banana", nameBn: "কলা", distressPricePerKg: 22, baseLossPct: 20 },
   { id: "guava", nameEn: "Guava", nameBn: "পেয়ারা", distressPricePerKg: 25, baseLossPct: 35 },
 ];
+
+/* ------------------------------------------------------------ Seasons */
+
+export type SeasonId = "winter" | "summer" | "monsoon";
+
+/** Bangladesh's three cropping seasons, by calendar month (1 = January). */
+export const SEASONS: {
+  id: SeasonId;
+  nameEn: string;
+  nameBn: string;
+  months: number[];
+  range: string;
+}[] = [
+  { id: "winter", nameEn: "Winter (Rabi)", nameBn: "রবি", months: [11, 12, 1, 2], range: "Nov–Feb" },
+  { id: "summer", nameEn: "Summer (Kharif-1)", nameBn: "খরিফ-১", months: [3, 4, 5, 6], range: "Mar–Jun" },
+  { id: "monsoon", nameEn: "Monsoon (Kharif-2)", nameBn: "খরিফ-২", months: [7, 8, 9, 10], range: "Jul–Oct" },
+];
+
+export type CatalogStatus = "live" | "next" | "planned";
+
+export interface CatalogCrop {
+  id: string;
+  nameEn: string;
+  nameBn: string;
+  kind: "Fruit" | "Vegetable";
+  /** Typical harvest months in Bangladesh (approximate). */
+  months: number[];
+  status: CatalogStatus;
+  /** Icon colour for crops without a drawn icon. */
+  color: string;
+  note?: string;
+}
+
+const ALL_YEAR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+/**
+ * Perishable crops sold through Bangladeshi haats. "live" crops can be checked
+ * in the demo; the rest are added as training photos are collected.
+ */
+export const CROP_CATALOG: CatalogCrop[] = [
+  { id: "tomato", nameEn: "Tomato", nameBn: "টমেটো", kind: "Vegetable", months: [11, 12, 1, 2, 3], status: "live", color: "#D64532" },
+  { id: "banana", nameEn: "Banana", nameBn: "কলা", kind: "Fruit", months: ALL_YEAR, status: "live", color: "#E8B52E" },
+  { id: "guava", nameEn: "Guava", nameBn: "পেয়ারা", kind: "Fruit", months: [7, 8, 9, 2, 3], status: "live", color: "#8DB33F" },
+  { id: "mango", nameEn: "Mango", nameBn: "আম", kind: "Fruit", months: [5, 6, 7], status: "next", color: "#EDA23A", note: "Phase 2, summer 2027" },
+  { id: "litchi", nameEn: "Litchi", nameBn: "লিচু", kind: "Fruit", months: [5, 6], status: "planned", color: "#C2414B" },
+  { id: "watermelon", nameEn: "Watermelon", nameBn: "তরমুজ", kind: "Fruit", months: [3, 4, 5], status: "planned", color: "#3E8E4F" },
+  { id: "pineapple", nameEn: "Pineapple", nameBn: "আনারস", kind: "Fruit", months: [6, 7, 8], status: "planned", color: "#D9A82B", note: "Thick skin: needs extra research" },
+  { id: "jackfruit", nameEn: "Jackfruit", nameBn: "কাঁঠাল", kind: "Fruit", months: [5, 6, 7, 8], status: "planned", color: "#9BAA3A", note: "Thick skin: needs extra research" },
+  { id: "papaya", nameEn: "Papaya", nameBn: "পেঁপে", kind: "Fruit", months: ALL_YEAR, status: "planned", color: "#E98A2C" },
+  { id: "hog-plum", nameEn: "Hog plum", nameBn: "আমড়া", kind: "Fruit", months: [8, 9, 10], status: "planned", color: "#A3B83A" },
+  { id: "cauliflower", nameEn: "Cauliflower", nameBn: "ফুলকপি", kind: "Vegetable", months: [11, 12, 1, 2], status: "planned", color: "#D8CFA8" },
+  { id: "cabbage", nameEn: "Cabbage", nameBn: "বাঁধাকপি", kind: "Vegetable", months: [11, 12, 1, 2], status: "planned", color: "#8FBF6A" },
+  { id: "bean", nameEn: "Flat bean", nameBn: "শিম", kind: "Vegetable", months: [11, 12, 1, 2], status: "planned", color: "#5E9A4C" },
+  { id: "cucumber", nameEn: "Cucumber", nameBn: "শসা", kind: "Vegetable", months: [3, 4, 5, 6], status: "planned", color: "#4F8A3C" },
+  { id: "okra", nameEn: "Okra", nameBn: "ঢেঁড়স", kind: "Vegetable", months: [5, 6, 7, 8, 9], status: "planned", color: "#6AA04B" },
+  { id: "bitter-gourd", nameEn: "Bitter gourd", nameBn: "করলা", kind: "Vegetable", months: [4, 5, 6, 7, 8], status: "planned", color: "#3F7F3A" },
+  { id: "brinjal", nameEn: "Brinjal", nameBn: "বেগুন", kind: "Vegetable", months: ALL_YEAR, status: "planned", color: "#6B3C7A", note: "Inner pests: needs extra research" },
+  { id: "green-chilli", nameEn: "Green chilli", nameBn: "কাঁচা মরিচ", kind: "Vegetable", months: ALL_YEAR, status: "planned", color: "#3B8A2F" },
+];
+
+/* ------------------------------------------------------ Storage modes */
 
 export const HANDLING_MODES: {
   id: HandlingMode;
@@ -83,6 +149,8 @@ export const HANDLING_MODES: {
     effect: "Lasts longest",
   },
 ];
+
+/* ------------------------------------------------- Simulated scan results */
 
 export const SIMULATED_SCANS: Record<
   "fresh" | "aging",
@@ -171,6 +239,8 @@ export function getSimulatedScan(
   };
 }
 
+/* ---------------------------------------------------- Demo buyer prices */
+
 export const INITIAL_BUYER_BIDS: BuyerBid[] = [
   // Tomato
   {
@@ -179,7 +249,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 1,
     tierLabel: "Supermarket",
     cropId: "tomato",
-    bidPricePerKg: 58,
+    prices: { A: 58, B: 48, C: null },
     transportCostPerKg: 6,
     transitHours: 14,
     bufferHours: 48,
@@ -191,7 +261,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 2,
     tierLabel: "Wholesaler / restaurant",
     cropId: "tomato",
-    bidPricePerKg: 46,
+    prices: { A: 50, B: 46, C: 30 },
     transportCostPerKg: 4,
     transitHours: 8,
     bufferHours: 24,
@@ -203,7 +273,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 3,
     tierLabel: "Processor (sauce & puree)",
     cropId: "tomato",
-    bidPricePerKg: 34,
+    prices: { A: 36, B: 34, C: 32 },
     transportCostPerKg: 3,
     transitHours: 4,
     bufferHours: 6,
@@ -216,7 +286,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 1,
     tierLabel: "Supermarket",
     cropId: "banana",
-    bidPricePerKg: 54,
+    prices: { A: 54, B: 45, C: null },
     transportCostPerKg: 5,
     transitHours: 12,
     bufferHours: 48,
@@ -228,7 +298,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 2,
     tierLabel: "Wholesaler / restaurant",
     cropId: "banana",
-    bidPricePerKg: 45,
+    prices: { A: 48, B: 45, C: 28 },
     transportCostPerKg: 4,
     transitHours: 7,
     bufferHours: 20,
@@ -240,7 +310,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 3,
     tierLabel: "Bakery & pulp kitchen",
     cropId: "banana",
-    bidPricePerKg: 36,
+    prices: { A: 38, B: 36, C: 34 },
     transportCostPerKg: 2,
     transitHours: 3,
     bufferHours: 5,
@@ -253,7 +323,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 1,
     tierLabel: "Supermarket",
     cropId: "guava",
-    bidPricePerKg: 65,
+    prices: { A: 65, B: 54, C: null },
     transportCostPerKg: 6,
     transitHours: 14,
     bufferHours: 48,
@@ -265,7 +335,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 2,
     tierLabel: "Wholesaler / restaurant",
     cropId: "guava",
-    bidPricePerKg: 52,
+    prices: { A: 55, B: 52, C: 33 },
     transportCostPerKg: 4,
     transitHours: 8,
     bufferHours: 22,
@@ -277,7 +347,7 @@ export const INITIAL_BUYER_BIDS: BuyerBid[] = [
     tier: 3,
     tierLabel: "Juice & jam maker",
     cropId: "guava",
-    bidPricePerKg: 39,
+    prices: { A: 41, B: 39, C: 37 },
     transportCostPerKg: 3,
     transitHours: 4,
     bufferHours: 6,

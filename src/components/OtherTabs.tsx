@@ -5,6 +5,7 @@ import {
   SDG_IMPACT_METRICS,
   type BuyerBid,
   type CropInfo,
+  type GradeLetter,
   type SimulatedScanResult,
   type VerifiedLedgerEntry,
 } from "@/data/mockData";
@@ -19,17 +20,19 @@ export function BuyerPrices({
   onReset,
 }: {
   bids: BuyerBid[];
-  onBidChange: (id: string, price: number) => void;
+  onBidChange: (id: string, grade: GradeLetter, price: number | null) => void;
   onReset: () => void;
 }) {
+  const grades: GradeLetter[] = ["A", "B", "C"];
   return (
     <div className="rounded-2xl border border-stone-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 px-5 py-4">
         <div>
           <h3 className="font-semibold text-stone-900">Today&apos;s buyer prices</h3>
           <p className="text-sm text-stone-500">
-            Sample prices from buyers in and around Dhaka. Change any price and the &ldquo;Check a
-            crate&rdquo; recommendation updates straight away.
+            Sample prices from buyers in and around Dhaka. Each buyer sets a price per kg for each
+            grade; leave a box empty if they don&apos;t buy that grade. Change any price and the
+            &ldquo;Check a crate&rdquo; recommendation updates straight away.
           </p>
         </div>
         <button
@@ -50,14 +53,19 @@ export function BuyerPrices({
             </span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="text-xs text-stone-500">
                   <th className="px-5 py-2 font-medium">Buyer</th>
                   <th className="px-3 py-2 font-medium">Type</th>
                   <th className="px-3 py-2 font-medium">Time needed</th>
                   <th className="px-3 py-2 font-medium">Transport</th>
-                  <th className="px-5 py-2 text-right font-medium">Price per kg</th>
+                  {grades.map((g) => (
+                    <th key={g} className="px-2 py-2 text-right font-medium">
+                      Grade {g}
+                    </th>
+                  ))}
+                  <th className="pr-5" aria-hidden="true" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
@@ -76,21 +84,31 @@ export function BuyerPrices({
                       <td className="px-3 py-3 text-stone-600">
                         {taka(bid.transportCostPerKg)}/kg
                       </td>
-                      <td className="px-5 py-3 text-right">
-                        <div className="relative ml-auto w-28">
-                          <span className="absolute inset-y-0 left-3 flex items-center text-sm text-stone-400">
-                            ৳
-                          </span>
-                          <input
-                            type="number"
-                            min={0}
-                            aria-label={`Price per kg from ${bid.name}`}
-                            value={bid.bidPricePerKg}
-                            onChange={(e) => onBidChange(bid.id, Number(e.target.value) || 0)}
-                            className="w-full rounded-lg border border-stone-300 py-1.5 pl-7 pr-3 text-right text-sm font-semibold text-brand-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
-                          />
-                        </div>
-                      </td>
+                      {grades.map((g) => (
+                        <td key={g} className="px-2 py-3 text-right">
+                          <div className="relative ml-auto w-24">
+                            <span className="absolute inset-y-0 left-3 flex items-center text-sm text-stone-400">
+                              ৳
+                            </span>
+                            <input
+                              type="number"
+                              min={0}
+                              placeholder="—"
+                              aria-label={`Grade ${g} price per kg from ${bid.name}`}
+                              value={bid.prices[g] ?? ""}
+                              onChange={(e) =>
+                                onBidChange(
+                                  bid.id,
+                                  g,
+                                  e.target.value === "" ? null : Number(e.target.value)
+                                )
+                              }
+                              className="w-full rounded-lg border border-stone-300 py-1.5 pl-7 pr-3 text-right text-sm font-semibold text-brand-800 placeholder:font-normal placeholder:text-stone-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                            />
+                          </div>
+                        </td>
+                      ))}
+                      <td className="pr-5" aria-hidden="true" />
                     </tr>
                   ))}
               </tbody>

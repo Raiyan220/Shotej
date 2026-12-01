@@ -256,6 +256,20 @@ export function TechnologySection() {
           ))}
         </ol>
 
+        <div className="mt-6 grid gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 text-sm text-brand-900 md:grid-cols-2">
+          <p>
+            <span className="font-semibold">Season-aware:</span> the app knows today&apos;s
+            Bangladeshi season (Rabi, Kharif-1, Kharif-2) and gives in-season crops more weight, so
+            look-alike crops that never share a market aren&apos;t confused. Stored produce can
+            still be checked out of season.
+          </p>
+          <p>
+            <span className="font-semibold">Built to add crops:</span> from Phase 2 the model
+            first detects the crop, then a small per-crop head grades it. Adding mango means new
+            photos and one new head, not a full rebuild.
+          </p>
+        </div>
+
         <div className="mt-10 grid gap-6 lg:grid-cols-12">
           <div className="rounded-2xl bg-brand-900 p-6 text-white lg:col-span-7">
             <h3 className="font-display text-xl font-semibold">How the shelf-life estimate works</h3>

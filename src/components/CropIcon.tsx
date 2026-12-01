@@ -1,15 +1,27 @@
-import type { CropId } from "@/data/mockData";
+const DRAWN = ["tomato", "banana", "guava", "mango"];
 
-/** Flat produce icons, used instead of emoji so the look stays consistent on every phone. */
+/**
+ * Flat produce icons, used instead of emoji so the look stays consistent on every phone.
+ * Crops without a drawn icon get a simple round fruit in their own colour.
+ */
 export function CropIcon({
   crop,
+  color = "#8DB33F",
   className = "h-8 w-8",
 }: {
-  crop: CropId | "mango";
+  crop: string;
+  color?: string;
   className?: string;
 }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      {!DRAWN.includes(crop) && (
+        <>
+          <circle cx="12" cy="13.5" r="8" fill={color} />
+          <ellipse cx="9.3" cy="11" rx="2.2" ry="1.5" fill="#fff" opacity=".28" />
+          <path d="M12.2 5.6c1.4-1.5 3.4-1.7 4.6-1.2-1 1.5-3 2.1-4.6 1.2z" fill="#2F6A3E" />
+        </>
+      )}
       {crop === "tomato" && (
         <>
           <circle cx="12" cy="13.5" r="8" fill="#D64532" />

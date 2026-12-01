@@ -1,4 +1,13 @@
-import type { BuyerBid, CropId, QualityGrade } from "@/data/mockData";
+import {
+  CROP_CATALOG,
+  SEASONS,
+  type BuyerBid,
+  type CatalogCrop,
+  type CropId,
+  type GradeLetter,
+  type QualityGrade,
+  type SeasonId,
+} from "@/data/mockData";
 
 export type Tone = "good" | "warn" | "urgent";
 
@@ -23,7 +32,7 @@ export const TONE_CLASSES: Record<Tone, { pill: string; dot: string; text: strin
 /** Plain-language meaning of each grade, shown next to the letter. */
 export const GRADE_INFO: Record<
   QualityGrade,
-  { letter: string; meaning: string; tone: Tone }
+  { letter: GradeLetter; meaning: string; tone: Tone }
 > = {
   "Grade A": { letter: "A", meaning: "Premium: firm, no visible damage", tone: "good" },
   "Grade B": { letter: "B", meaning: "Good: starting to soften", tone: "warn" },
@@ -46,34 +55,47 @@ export function hoursToDays(hours: number): string {
   return days < 1 ? `${hours} hours` : `${Number(days.toFixed(1))} days`;
 }
 
+export type RuleOut = "grade" | "time" | null;
+
 export interface RankedRoute extends BuyerBid {
+  /** This buyer's price for the crate's grade; null if they don't take it. */
+  pricePerKg: number | null;
   netPerKg: number;
   netProfitTk: number;
   requiredHours: number;
   fitsWindow: boolean;
+  ruledOut: RuleOut;
 }
 
 /**
- * Buyers for the crop, best first. A buyer is only usable if delivery time plus
- * the buyer's own handling time fits inside the shortest shelf-life estimate.
+ * Buyers for the crop, best first. A buyer is usable only if they buy this
+ * grade AND delivery time plus their own handling time fits inside the
+ * shortest shelf-life estimate. Usable buyers are ranked by price minus transport.
  */
 export function rankBuyers(
   bids: BuyerBid[],
   cropId: CropId,
+  grade: QualityGrade,
   weightKg: number,
   windowMinHours: number
 ): RankedRoute[] {
+  const letter = GRADE_INFO[grade].letter;
   return bids
     .filter((b) => b.cropId === cropId)
     .map((bid) => {
-      const netPerKg = bid.bidPricePerKg - bid.transportCostPerKg;
+      const pricePerKg = bid.prices[letter];
       const requiredHours = bid.transitHours + bid.bufferHours;
+      const ruledOut: RuleOut =
+        pricePerKg === null ? "grade" : requiredHours > windowMinHours ? "time" : null;
+      const netPerKg = (pricePerKg ?? 0) - bid.transportCostPerKg;
       return {
         ...bid,
+        pricePerKg,
         netPerKg,
         netProfitTk: netPerKg * weightKg,
         requiredHours,
-        fitsWindow: requiredHours <= windowMinHours,
+        fitsWindow: ruledOut === null,
+        ruledOut,
       };
     })
     .sort((a, b) => {
@@ -83,3 +105,62 @@ export function rankBuyers(
 }
 
 export const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
+
+/** "tomatoes", "bananas", "guavas": for sentences about a crate of produce. */
+export const cropPlural = (nameEn: string) => {
+  const lower = nameEn.toLowerCase();
+  return lower.endsWith("o") ? `${lower}es` : `${lower}s`;
+};
+
+/* -------------------------------------------------------------- Seasons */
+
+/** The Bangladeshi cropping season for a date (month 1–12). */
+export function seasonForMonth(month: number): SeasonId {
+  return SEASONS.find((s) => s.months.includes(month))?.id ?? "winter";
+}
+
+export function currentSeason(date = new Date()): SeasonId {
+  return seasonForMonth(date.getMonth() + 1);
+}
+
+/** Crops harvested in a season, live crops first, then by name. */
+export function cropsForSeason(season: SeasonId | "all"): CatalogCrop[] {
+  const order: Record<CatalogCrop["status"], number> = { live: 0, next: 1, planned: 2 };
+  const months = season === "all" ? null : SEASONS.find((s) => s.id === season)!.months;
+  return CROP_CATALOG.filter((c) => !months || c.months.some((m) => months.includes(m))).sort(
+    (a, b) => order[a.status] - order[b.status] || a.nameEn.localeCompare(b.nameEn)
+  );
+}
+
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "All year" or a compact list like "Nov–Mar" / "Jul–Sep, Feb–Mar". */
+export function formatMonths(months: number[]): string {
+  if (months.length === 12) return "All year";
+  const set = new Set(months);
+  const runs: [number, number][] = [];
+  // Walk the calendar once, starting after a gap, so runs that wrap the year join up
+  const start = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].find((m) => !set.has(m))!;
+  let runStart: number | null = null;
+  for (let i = 1; i <= 12; i++) {
+    const m = ((start - 1 + i) % 12) + 1;
+    if (set.has(m) && runStart === null) runStart = m;
+    const next = (m % 12) + 1;
+    if (set.has(m) && !set.has(next) && runStart !== null) {
+      runs.push([runStart, m]);
+      runStart = null;
+    }
+  }
+  return runs
+    .map(([a, b]) => (a === b ? MONTH_SHORT[a - 1] : `${MONTH_SHORT[a - 1]}–${MONTH_SHORT[b - 1]}`))
+    .join(", ");
+}
+
+/* --------------------------------------------------------------- Bangla */
+
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+/** Number with Indian grouping, written in Bangla digits (14,700 → ১৪,৭০০). */
+export function bnNumber(n: number): string {
+  return n.toLocaleString("en-IN").replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+}

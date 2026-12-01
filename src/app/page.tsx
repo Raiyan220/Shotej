@@ -70,8 +70,15 @@ export default function NajjodamPrototype() {
   const currentCrop = CROPS.find((c) => c.id === selectedCrop) ?? CROPS[0];
 
   const rankedRoutes = useMemo(
-    () => rankBuyers(buyerBids, selectedCrop, batchWeightKg, scanResult.windowMinHours),
-    [buyerBids, selectedCrop, batchWeightKg, scanResult.windowMinHours]
+    () =>
+      rankBuyers(
+        buyerBids,
+        selectedCrop,
+        scanResult.grade,
+        batchWeightKg,
+        scanResult.windowMinHours
+      ),
+    [buyerBids, selectedCrop, scanResult.grade, batchWeightKg, scanResult.windowMinHours]
   );
   const topBuyer = rankedRoutes.find((r) => r.fitsWindow) ?? rankedRoutes[0];
 
@@ -209,9 +216,13 @@ export default function NajjodamPrototype() {
               {activeTab === "bids" && (
                 <BuyerPrices
                   bids={buyerBids}
-                  onBidChange={(id, price) =>
+                  onBidChange={(id, grade, price) =>
                     setBuyerBids((prev) =>
-                      prev.map((b) => (b.id === id ? { ...b, bidPricePerKg: Math.max(0, price) } : b))
+                      prev.map((b) =>
+                        b.id === id
+                          ? { ...b, prices: { ...b.prices, [grade]: price === null ? null : Math.max(0, price) } }
+                          : b
+                      )
                     )
                   }
                   onReset={() => setBuyerBids(INITIAL_BUYER_BIDS)}

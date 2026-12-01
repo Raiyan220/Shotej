@@ -1,23 +1,34 @@
-import type { RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import {
   AlertCircle,
+  CalendarDays,
   Camera,
   CheckCircle2,
   Loader2,
   MapPin,
+  MessageSquareText,
   ScanSearch,
+  TrendingUp,
   Truck,
 } from "lucide-react";
 import {
   CROPS,
+  CROP_CATALOG,
   HANDLING_MODES,
+  SEASONS,
   type CropId,
   type HandlingMode,
+  type SeasonId,
   type SimulatedScanResult,
 } from "@/data/mockData";
 import {
   GRADE_INFO,
   TONE_CLASSES,
+  bnNumber,
+  cropPlural,
+  cropsForSeason,
+  currentSeason,
+  formatMonths,
   freshnessAdvice,
   hoursToDays,
   taka,
@@ -95,40 +106,7 @@ export function CheckCrate(props: Props) {
           </div>
 
           <div className="space-y-7 p-5">
-            <div>
-              <FieldLabel step={1} title="Which crop?" />
-              <div className="grid grid-cols-3 gap-2">
-                {CROPS.map((crop) => {
-                  const active = selectedCrop === crop.id;
-                  return (
-                    <button
-                      key={crop.id}
-                      type="button"
-                      onClick={() => onSelectCrop(crop.id)}
-                      aria-pressed={active}
-                      className={`rounded-xl border px-2 py-3 text-center transition ${
-                        active
-                          ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
-                          : "border-stone-200 hover:border-stone-300 hover:bg-stone-50"
-                      }`}
-                    >
-                      <CropIcon crop={crop.id} className="mx-auto h-8 w-8" />
-                      <div className="mt-1.5 text-sm font-semibold text-stone-900">
-                        {crop.nameEn}
-                      </div>
-                      <div className="text-xs text-stone-500">{crop.nameBn}</div>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="mt-2 flex items-center gap-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
-                <CropIcon crop="mango" className="h-4 w-4" />
-                <span>
-                  <span className="font-medium text-stone-800">Mango (আম)</span> is added in Phase
-                  2, for the summer season.
-                </span>
-              </div>
-            </div>
+            <CropPicker selectedCrop={selectedCrop} onSelectCrop={onSelectCrop} />
 
             <div>
               <FieldLabel step={2} title="Batch weight" />
@@ -276,8 +254,220 @@ export function CheckCrate(props: Props) {
       <div ref={resultRef} className="scroll-mt-24 space-y-6 lg:col-span-7">
         <ShelfLifeResult scanResult={scanResult} isScanning={isScanning} />
         <BuyerMatches routes={rankedRoutes} scanResult={scanResult} weightKg={batchWeightKg} />
+        <FarmerOutcome routes={rankedRoutes} scanResult={scanResult} weightKg={batchWeightKg} />
       </div>
     </div>
+  );
+}
+
+/* --------------------------------------------------------------- Crop picker */
+
+type SeasonChoice = "auto" | SeasonId | "all";
+
+const STATUS_BADGE: Record<"next" | "planned", { label: string; cls: string }> = {
+  next: { label: "Phase 2", cls: "bg-amber-100 text-amber-800" },
+  planned: { label: "Coming soon", cls: "bg-stone-200 text-stone-600" },
+};
+
+function CropPicker({
+  selectedCrop,
+  onSelectCrop,
+}: {
+  selectedCrop: CropId;
+  onSelectCrop: (crop: CropId) => void;
+}) {
+  const [choice, setChoice] = useState<SeasonChoice>("auto");
+  // Detect the season in the browser after load, so the static page never
+  // disagrees with the visitor's own date.
+  const [detected, setDetected] = useState<SeasonId | null>(null);
+  useEffect(() => setDetected(currentSeason()), []);
+
+  const season: SeasonId | "all" = choice === "auto" ? (detected ?? "all") : choice;
+  const seasonInfo = season === "all" ? null : SEASONS.find((s) => s.id === season)!;
+  const inSeason = cropsForSeason(season);
+  const inSeasonIds = new Set(inSeason.map((c) => c.id));
+  const comingSoon = inSeason.filter((c) => c.status !== "live");
+  const detectedInfo = detected ? SEASONS.find((s) => s.id === detected)! : null;
+
+  return (
+    <div>
+      <FieldLabel step={1} title="Which crop?" />
+
+      <div className="mb-3 rounded-xl bg-stone-50 p-3">
+        <label className="flex items-center gap-2 text-xs font-medium text-stone-600">
+          <CalendarDays className="h-4 w-4 text-brand-600" />
+          Season
+          <select
+            value={choice}
+            onChange={(e) => setChoice(e.target.value as SeasonChoice)}
+            className="ml-auto min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm text-stone-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+          >
+            <option value="auto">
+              {detectedInfo ? `This season: ${detectedInfo.nameEn}` : "This season (detecting…)"}
+            </option>
+            {SEASONS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nameEn}, {s.range}
+              </option>
+            ))}
+            <option value="all">All crops, any season</option>
+          </select>
+        </label>
+        <p className="mt-1.5 text-xs text-stone-500">
+          {choice === "auto" && detectedInfo
+            ? `Found from today’s date: ${detectedInfo.nameEn} (${detectedInfo.nameBn}), ${detectedInfo.range}. Change it if you’re planning ahead.`
+            : seasonInfo
+              ? `Showing crops harvested in ${seasonInfo.nameEn} (${seasonInfo.nameBn}), ${seasonInfo.range}.`
+              : "Showing every crop in the catalogue."}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        {CROPS.map((crop) => {
+          const active = selectedCrop === crop.id;
+          const outOfSeason = season !== "all" && !inSeasonIds.has(crop.id);
+          return (
+            <button
+              key={crop.id}
+              type="button"
+              onClick={() => onSelectCrop(crop.id)}
+              aria-pressed={active}
+              className={`rounded-xl border px-2 py-3 text-center transition ${
+                active
+                  ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
+                  : "border-stone-200 hover:border-stone-300 hover:bg-stone-50"
+              }`}
+            >
+              <CropIcon crop={crop.id} className="mx-auto h-8 w-8" />
+              <div className="mt-1.5 text-sm font-semibold text-stone-900">{crop.nameEn}</div>
+              <div className="text-xs text-stone-500">{crop.nameBn}</div>
+              <div
+                className={`mt-1 text-[11px] font-medium ${
+                  outOfSeason ? "text-amber-700" : "text-brand-700"
+                }`}
+              >
+                {outOfSeason ? "Out of season" : "In season"}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-xs text-stone-500">
+        Grading works for these three crops now. Out-of-season produce from storage can still be
+        checked.
+      </p>
+
+      {comingSoon.length > 0 && (
+        <div className="mt-4">
+          <p className="text-xs font-semibold text-stone-700">
+            {season === "all" ? "More crops on the way" : "Also harvested this season"} (not
+            checkable yet)
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {comingSoon.map((c) => {
+              const badge = STATUS_BADGE[c.status as "next" | "planned"];
+              return (
+                <li
+                  key={c.id}
+                  title={`${c.kind} · ${formatMonths(c.months)}${c.note ? ` · ${c.note}` : ""}`}
+                  className="flex items-center gap-1.5 rounded-full border border-stone-200 bg-white py-1 pl-1.5 pr-2 text-xs text-stone-700"
+                >
+                  <CropIcon crop={c.id} color={c.color} className="h-4 w-4" />
+                  <span className="font-medium">{c.nameEn}</span>
+                  <span className="text-stone-400">{c.nameBn}</span>
+                  <span className={`rounded-full px-1.5 py-px text-[10px] font-semibold ${badge.cls}`}>
+                    {badge.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-2 text-[11px] text-stone-400">
+            {CROP_CATALOG.length} crops in the catalogue. Harvest months are approximate.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------- Farmer gain and SMS */
+
+function FarmerOutcome({
+  routes,
+  scanResult,
+  weightKg,
+}: {
+  routes: RankedRoute[];
+  scanResult: SimulatedScanResult;
+  weightKg: number;
+}) {
+  const crop = CROPS.find((c) => c.id === scanResult.cropId) ?? CROPS[0];
+  const best = routes.find((r) => r.fitsWindow);
+  const letter = GRADE_INFO[scanResult.grade].letter;
+
+  const gainPerKg = best ? best.netPerKg - crop.distressPricePerKg : 0;
+  const gainTotal = gainPerKg * weightKg;
+
+  const smsBn = best
+    ? `ন্যায্যদাম: ${best.name} আপনার ${bnNumber(weightKg)} কেজি ${crop.nameBn} (গ্রেড ${letter}) কিনবে। দাম: ৳${bnNumber(best.netPerKg)}/কেজি (পরিবহন খরচ বাদে)। মোট: ৳${bnNumber(best.netProfitTk)}। ডেলিভারি নিশ্চিত হলে টাকা পাবেন।`
+    : `ন্যায্যদাম: আপনার ${bnNumber(weightKg)} কেজি ${crop.nameBn} সময়মতো নেওয়ার মতো কোনো ক্রেতা এখন নেই। হাব এজেন্ট আপনাকে ফোন করবেন।`;
+  const smsEn = best
+    ? `${best.name} will buy your ${weightKg} kg of ${cropPlural(crop.nameEn)} (grade ${letter}). Price: ৳${best.netPerKg}/kg after transport. Total: ${taka(best.netProfitTk)}. You are paid once delivery is confirmed.`
+    : `No buyer can take your ${weightKg} kg of ${cropPlural(crop.nameEn)} in time right now. The hub agent will call you.`;
+
+  return (
+    <section className="grid gap-4 sm:grid-cols-2">
+      <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <h3 className="flex items-center gap-2 font-semibold text-stone-900">
+          <TrendingUp className="h-4 w-4 text-brand-600" /> What the farmer gains
+        </h3>
+        {best ? (
+          <>
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-stone-500">Usual forced-sale price</dt>
+                <dd className="font-medium text-stone-700">{taka(crop.distressPricePerKg)}/kg</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-stone-500">With NajjoDam (after transport)</dt>
+                <dd className="font-medium text-stone-900">{taka(best.netPerKg)}/kg</dd>
+              </div>
+            </dl>
+            <div className="mt-4 rounded-xl bg-brand-50 px-4 py-3">
+              <p className="font-display text-3xl font-semibold text-brand-800">
+                {gainPerKg >= 0 ? "+" : "−"}
+                {taka(Math.abs(gainTotal))}
+              </p>
+              <p className="text-xs text-brand-800">
+                {gainPerKg >= 0 ? "+" : "−"}
+                {taka(Math.abs(gainPerKg))}/kg for this {weightKg.toLocaleString("en-IN")} kg crate
+              </p>
+            </div>
+            <p className="mt-2 text-[11px] text-stone-400">
+              Forced-sale price is a sample figure; the pilot measures each hub&apos;s real one.
+            </p>
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-stone-600">
+            No buyer can take this crate in time. The agent calls the farmer to agree a local sale.
+          </p>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <h3 className="flex items-center gap-2 font-semibold text-stone-900">
+          <MessageSquareText className="h-4 w-4 text-brand-600" /> SMS to the farmer
+        </h3>
+        <p className="mt-1 text-xs text-stone-500">Simulated. Works on any basic phone.</p>
+        <div className="mt-3 rounded-2xl rounded-tl-sm bg-stone-100 px-4 py-3">
+          <p lang="bn" className="text-sm leading-relaxed text-stone-900">
+            {smsBn}
+          </p>
+        </div>
+        <p className="mt-2 text-xs italic leading-relaxed text-stone-500">{smsEn}</p>
+      </div>
+    </section>
   );
 }
 
@@ -417,14 +607,17 @@ function BuyerMatches({
   weightKg: number;
 }) {
   const bestId = routes.find((r) => r.fitsWindow)?.id;
+  const gradeLetter = GRADE_INFO[scanResult.grade].letter;
+  const cropName = CROPS.find((c) => c.id === scanResult.cropId)?.nameEn ?? "";
 
   return (
     <section className="rounded-2xl border border-stone-200 bg-white shadow-sm">
       <div className="border-b border-stone-200 px-5 py-4">
         <h3 className="font-semibold text-stone-900">Who should buy it?</h3>
         <p className="text-sm text-stone-500">
-          Ranked by value after transport for {weightKg.toLocaleString("en-IN")} kg. Buyers who
-          can&apos;t receive it in time are ruled out.
+          Each buyer pays by grade. Ranked by value after transport for{" "}
+          {weightKg.toLocaleString("en-IN")} kg; buyers who don&apos;t take this grade or can&apos;t
+          receive it in time are ruled out.
         </p>
       </div>
 
@@ -463,20 +656,36 @@ function BuyerMatches({
                 </div>
 
                 <div className="text-right">
-                  <div
-                    className={`font-display text-2xl font-semibold ${
-                      route.fitsWindow ? "text-brand-800" : "text-stone-400 line-through"
-                    }`}
-                  >
-                    {taka(route.netProfitTk)}
-                  </div>
-                  <div className="text-xs text-stone-500">
-                    {taka(route.bidPricePerKg)}/kg − {taka(route.transportCostPerKg)} transport
-                  </div>
+                  {route.pricePerKg === null ? (
+                    <>
+                      <div className="font-display text-2xl font-semibold text-stone-400">—</div>
+                      <div className="text-xs text-stone-500">No price for grade {gradeLetter}</div>
+                    </>
+                  ) : (
+                    <>
+                      <div
+                        className={`font-display text-2xl font-semibold ${
+                          route.fitsWindow ? "text-brand-800" : "text-stone-400 line-through"
+                        }`}
+                      >
+                        {taka(route.netProfitTk)}
+                      </div>
+                      <div className="text-xs text-stone-500">
+                        Grade {gradeLetter} {taka(route.pricePerKg)}/kg −{" "}
+                        {taka(route.transportCostPerKg)} transport
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 
-              {!route.fitsWindow && (
+              {route.ruledOut === "grade" && (
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  Doesn&apos;t buy grade {gradeLetter} {cropPlural(cropName)}.
+                </p>
+              )}
+              {route.ruledOut === "time" && (
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700">
                   <AlertCircle className="h-3.5 w-3.5" />
                   Would spoil before it&apos;s sold: needs {route.requiredHours} h, crate has about{" "}
