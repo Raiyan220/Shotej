@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Najjodam (ন্যায্যদাম) — তাজা ঘড়ি
 
-## Getting Started
+> **Round 1 Static Frontend Prototype** for **Aethermind 2026 (BRAC University National Innovation Challenge)**.  
+> *"Every crate has a clock"* — Sensor-free multi-crop AI shelf-life clock & net-profit B2B salvage routing for Bangladesh.
 
-First, run the development server:
+## Round 1 Compliance Notice
+Per Aethermind 2026 Section 5.3, this Round 1 submission is a **100% static frontend-only Next.js (App Router) + TypeScript + Tailwind CSS** prototype. All simulated demo data (Tomato, Banana, Guava, buyer bids, and SDG metrics) lives in `src/data/mockData.ts`. Live Edge AI (`onnxruntime-web`), `crops.json` Q10 physics, Open-Meteo weather forecasts, and Supabase sync will launch during the Dec 11–20 build sprint.
 
+## Core Screens
+1. **Agent Scan (তাজা ঘড়ি):** 3-crop selector (Tomato, Banana, Guava + Mango Phase 2 preview), handling mode selector, 3-point crate photo uploader, simulated shelf-life clock, and ranked 3-tier B2B buyer routing.
+2. **Buyer Bid Simulator:** Live editable Tk/kg buyer bids that dynamically re-rank Tab 1's net-profit routing.
+3. **QR Quality Passport:** Privacy-safe QR card (coarse Upazila hub location only, zero farmer PII/GPS) with simulated delivery verification into the read-only Verified Harvest Ledger.
+4. **SDG & Hub Impact:** Baseline-adjusted UN SDG Target 12.3, Target 2.3, and Phase 2 Target 8.10 metrics.
+
+## Local Development
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## AI Tools Used (Section 7.2 Disclosure)
+- **Antigravity / Gemini:** Used for Round 1 Next.js + TypeScript + Tailwind UI scaffolding and `mockData.ts` structuring.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+MIT License — see [LICENSE](./LICENSE).
