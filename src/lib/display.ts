@@ -43,7 +43,7 @@ export function freshnessAdvice(minHours: number): { label: string; tone: Tone }
 
 export function hoursToDays(hours: number): string {
   const days = hours / 24;
-  return days < 1 ? "under a day" : `${Number(days.toFixed(1))} days`;
+  return days < 1 ? `${hours} hours` : `${Number(days.toFixed(1))} days`;
 }
 
 export interface RankedRoute extends BuyerBid {
