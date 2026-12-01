@@ -32,27 +32,52 @@ export const TONE_CLASSES: Record<Tone, { pill: string; dot: string; text: strin
 /** Plain-language meaning of each grade, shown next to the letter. */
 export const GRADE_INFO: Record<
   QualityGrade,
-  { letter: GradeLetter; meaning: string; tone: Tone }
+  { letter: GradeLetter; meaning: string; meaningBn: string; tone: Tone }
 > = {
-  "Grade A": { letter: "A", meaning: "Premium: firm, no visible damage", tone: "good" },
-  "Grade B": { letter: "B", meaning: "Good: starting to soften", tone: "warn" },
+  "Grade A": {
+    letter: "A",
+    meaning: "Best quality: firm, no damage",
+    meaningBn: "সেরা মান: শক্ত, কোনো দাগ নেই",
+    tone: "good",
+  },
+  "Grade B": {
+    letter: "B",
+    meaning: "Good: starting to get soft",
+    meaningBn: "ভালো: একটু নরম হতে শুরু করেছে",
+    tone: "warn",
+  },
   "Grade C-Salvage": {
     letter: "C",
-    meaning: "Ripe or bruised: best for processing",
+    meaning: "Very ripe or bruised: best for sauce, juice or cake",
+    meaningBn: "বেশি পাকা বা দাগ আছে: সস, জুস বা কেকের জন্য ভালো",
     tone: "urgent",
   },
 };
 
+export const CONFIDENCE_BN: Record<string, string> = {
+  High: "বেশি",
+  Medium: "মাঝারি",
+  Low: "কম",
+};
+
 /** What the agent should do, based on the shortest time the crate is expected to last. */
-export function freshnessAdvice(minHours: number): { label: string; tone: Tone } {
-  if (minHours < 48) return { label: "Sell within 2 days", tone: "urgent" };
-  if (minHours < 96) return { label: "Sell within 2–4 days", tone: "warn" };
-  return { label: "Fresh for 4+ days", tone: "good" };
+export function freshnessAdvice(minHours: number): { label: string; labelBn: string; tone: Tone } {
+  if (minHours < 48)
+    return { label: "Sell within 2 days", labelBn: "২ দিনের মধ্যে বিক্রি করুন", tone: "urgent" };
+  if (minHours < 96)
+    return { label: "Sell within 2–4 days", labelBn: "২–৪ দিনের মধ্যে বিক্রি করুন", tone: "warn" };
+  return { label: "Fresh for 4+ days", labelBn: "৪ দিনের বেশি তাজা থাকবে", tone: "good" };
 }
 
 export function hoursToDays(hours: number): string {
   const days = hours / 24;
   return days < 1 ? `${hours} hours` : `${Number(days.toFixed(1))} days`;
+}
+
+export function hoursToDaysBn(hours: number): string {
+  const days = hours / 24;
+  const text = days < 1 ? `${hours} ঘণ্টা` : `${Number(days.toFixed(1))} দিন`;
+  return text.replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
 }
 
 export type RuleOut = "grade" | "time" | null;
@@ -133,10 +158,12 @@ export function cropsForSeason(season: SeasonId | "all"): CatalogCrop[] {
 }
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_BN = ["জানু", "ফেব্রু", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টে", "অক্টো", "নভে", "ডিসে"];
 
 /** "All year" or a compact list like "Nov–Mar" / "Jul–Sep, Feb–Mar". */
-export function formatMonths(months: number[]): string {
-  if (months.length === 12) return "All year";
+export function formatMonths(months: number[], bn = false): string {
+  const names = bn ? MONTH_BN : MONTH_SHORT;
+  if (months.length === 12) return bn ? "সারা বছর" : "All year";
   const set = new Set(months);
   const runs: [number, number][] = [];
   // Walk the calendar once, starting after a gap, so runs that wrap the year join up
@@ -152,7 +179,7 @@ export function formatMonths(months: number[]): string {
     }
   }
   return runs
-    .map(([a, b]) => (a === b ? MONTH_SHORT[a - 1] : `${MONTH_SHORT[a - 1]}–${MONTH_SHORT[b - 1]}`))
+    .map(([a, b]) => (a === b ? names[a - 1] : `${names[a - 1]}–${names[b - 1]}`))
     .join(", ");
 }
 

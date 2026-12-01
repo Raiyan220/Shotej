@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { BadgeCheck, BarChart3, ScanSearch, Store } from "lucide-react";
+import { BadgeCheck, BarChart3, ScanSearch, Store, Truck } from "lucide-react";
+import { PoolingTab } from "@/components/PoolingTab";
+import { LanguageProvider, useT } from "@/lib/i18n";
+import { SAMPLE_PHOTO } from "@/components/CheckCrate";
 import {
   CROPS,
   INITIAL_BUYER_BIDS,
@@ -29,18 +32,28 @@ import {
   WhyDifferent,
 } from "@/components/StorySections";
 
-type TabId = "scan" | "bids" | "passport" | "sdg";
+type TabId = "scan" | "pool" | "bids" | "passport" | "sdg";
 
-const TABS: { id: TabId; label: string; icon: typeof ScanSearch }[] = [
-  { id: "scan", label: "Check a crate", icon: ScanSearch },
-  { id: "bids", label: "Buyer prices", icon: Store },
-  { id: "passport", label: "Certificate", icon: BadgeCheck },
-  { id: "sdg", label: "Impact", icon: BarChart3 },
+const TABS: { id: TabId; label: string; labelBn: string; icon: typeof ScanSearch }[] = [
+  { id: "scan", label: "Check a crate", labelBn: "ঝুড়ি যাচাই", icon: ScanSearch },
+  { id: "pool", label: "Shared trucks", labelBn: "শেয়ারের ট্রাক", icon: Truck },
+  { id: "bids", label: "Buyer prices", labelBn: "ক্রেতার দাম", icon: Store },
+  { id: "passport", label: "Certificate", labelBn: "সনদ", icon: BadgeCheck },
+  { id: "sdg", label: "Impact", labelBn: "প্রভাব", icon: BarChart3 },
 ];
 
 type PhotoSlot = "top" | "mid" | "random";
 
-export default function ShotejPrototype() {
+export default function Page() {
+  return (
+    <LanguageProvider>
+      <ShotejPrototype />
+    </LanguageProvider>
+  );
+}
+
+function ShotejPrototype() {
+  const { t } = useT();
   const [activeTab, setActiveTab] = useState<TabId>("scan");
 
   // Check a crate
@@ -49,9 +62,9 @@ export default function ShotejPrototype() {
   const [handlingMode, setHandlingMode] = useState<HandlingMode>("open_truck");
   const [samplePreset, setSamplePreset] = useState<"fresh" | "aging">("aging");
   const [photos, setPhotos] = useState<Record<PhotoSlot, string | null>>({
-    top: "Sample photo",
-    mid: "Sample photo",
-    random: "Sample photo",
+    top: SAMPLE_PHOTO,
+    mid: SAMPLE_PHOTO,
+    random: SAMPLE_PHOTO,
   });
   const [isScanning, setIsScanning] = useState(false);
   const [scanResult, setScanResult] = useState<SimulatedScanResult>(() =>
@@ -127,7 +140,8 @@ export default function ShotejPrototype() {
         windowMinHours: scanResult.windowMinHours,
         buyerName: topBuyer ? topBuyer.name : "Local buyer",
         netProfitTk: topBuyer ? topBuyer.netProfitTk : 0,
-        verifiedAt: "Just now (simulated)",
+        verifiedAt: "Just now (sample)",
+        verifiedAtBn: "এইমাত্র (নমুনা)",
       },
       ...prev,
     ]);
@@ -151,21 +165,23 @@ export default function ShotejPrototype() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-600">
-                  Interactive prototype
+                  {t("Try it yourself", "নিজে চেষ্টা করুন")}
                 </p>
                 <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-stone-900">
-                  Try it as a hub agent
+                  {t("Use it like a market agent", "হাটের এজেন্টের মতো ব্যবহার করুন")}
                 </h2>
                 <p className="mt-2 text-stone-600">
-                  Pick a crop, choose how it&apos;s kept, and check the crate. Results are
-                  simulated until the on-phone AI is built in Round 2.
+                  {t(
+                    "Pick a crop, choose where it's kept, and check the crate. Results are sample numbers until the phone AI is built in Round 2.",
+                    "ফসল বেছে নিন, কোথায় রাখা হবে ঠিক করুন, তারপর ঝুড়ি যাচাই করুন। রাউন্ড ২-এ ফোনের এআই তৈরি না হওয়া পর্যন্ত ফলাফলগুলো নমুনা সংখ্যা।"
+                  )}
                 </p>
               </div>
             </div>
 
             <div
               role="tablist"
-              aria-label="Prototype sections"
+              aria-label={t("Demo sections", "ডেমোর অংশ")}
               className="mt-8 flex gap-1 overflow-x-auto rounded-xl border border-stone-200 bg-white p-1 shadow-sm"
             >
               {TABS.map((tab) => {
@@ -183,7 +199,7 @@ export default function ShotejPrototype() {
                     }`}
                   >
                     <tab.icon className="h-4 w-4" />
-                    {tab.label}
+                    {t(tab.label, tab.labelBn)}
                   </button>
                 );
               })}
@@ -213,6 +229,18 @@ export default function ShotejPrototype() {
                   scanResult={scanResult}
                   rankedRoutes={rankedRoutes}
                   resultRef={resultRef}
+                />
+              )}
+              {activeTab === "pool" && (
+                <PoolingTab
+                  bids={buyerBids}
+                  yourCrate={{
+                    farmer: "You",
+                    cropId: selectedCrop,
+                    weightKg: batchWeightKg,
+                    grade: scanResult.grade,
+                    windowMinHours: scanResult.windowMinHours,
+                  }}
                 />
               )}
               {activeTab === "bids" && (

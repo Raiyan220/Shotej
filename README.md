@@ -1,6 +1,10 @@
-# Shotej (সতেজ) — Every crate has a clock
+<p align="center"><img src="public/brand/shotej-logo.png" alt="সতেজ (Shotej) logo" width="320"></p>
 
-**Fresh-produce grading and buyer matching for Bangladesh.** A hub agent at a rural market takes three photos of a crate with an ordinary phone. Shotej grades the produce, estimates how many hours it will stay fresh, and finds the buyer who pays the most after transport, before it spoils. Farmers stop being forced to sell cheap.
+# Shotej (সতেজ) — Sell crops before they spoil, at a fair price
+
+**Take 3 photos of a crate with any phone. Shotej checks the quality, tells you how many hours the crops will stay fresh, and finds the buyer who pays the most.** Farmers stop being forced to sell cheap in a hurry.
+
+The whole website works in **English and Bangla (বাংলা)** with one switch, in plain words a farmer can follow.
 
 | | |
 |---|---|
@@ -39,9 +43,10 @@ A farmer without cold storage cannot wait two days for a better offer. The middl
 4. **Shelf-life engine** turns freshness, the weather forecast and the storage mode into **hours left**, with a confidence level.
 5. **Buyer router**: each buyer prices each grade. Buyers who don't take the grade, or can't receive it before it spoils, are ruled out; the rest are ranked by **price minus transport**.
    Fresh (4+ days) → supermarkets · 2–4 days → wholesalers and restaurants · under 2 days → sauce, juice, jam and bakery processors.
-6. **Farmer gets a Bangla SMS** with the exact price.
-7. **QR quality certificate** travels with the crate (hub area only, no farmer name or GPS). Buyer scans it on delivery; payment is released from escrow.
-8. Every confirmed sale builds the farmer's **verified sales history** for future bank credit.
+6. **Truck pooling:** crates from many small farmers going to the same buyer share a truck (up to 1,000 kg). Each truck leaves in time for its most urgent crate, and each farmer is paid for their own kilos.
+7. **Farmer gets a Bangla SMS** with the exact price.
+8. **QR quality certificate** travels with the crate (hub area only, no farmer name or GPS). Buyer scans it on delivery; payment is released from escrow.
+9. Every confirmed sale builds the farmer's **verified sales history** for future bank credit.
 
 Worked example in the prototype: older tomatoes (350 kg, grade B, open truck) last **35–48 hours**. The supermarket is ruled out (needs 62 h); the best buyer pays **৳14,700** after transport, versus **৳6,300** at a typical forced-sale price: **+৳8,400** for the farmer. *(Prices are sample figures.)*
 
@@ -49,7 +54,7 @@ Worked example in the prototype: older tomatoes (350 kg, grade B, open truck) la
 
 | Criterion (weight) | On the website | Key evidence |
 |---|---|---|
-| Problem statement & solution fit (30%) | *The problem*, *How it works*, interactive demo | Sourced loss figures; end-to-end demo from photos to buyer, SMS and certificate |
+| Problem statement & solution fit (30%) | *The problem*, *How it works*, interactive demo | Sourced loss figures; end-to-end demo from photos to buyer, truck pooling, SMS and certificate |
 | Market research & target audience (25%) | *Market and customers*, *Who it helps*, *Why Shotej* | Problem size vs serviceable market vs pilot; who pays, uses and benefits; comparison with other tool types |
 | Business model & scalability (20%) | *Business model*, *Market* (expansion) | 4% buyer fee + subscription; Year-1 and Year-3 monthly unit economics; asset-light hub expansion |
 | Technical feasibility & frontend mockup (15%) | *Technology*, interactive demo, [docs/ai-model-plan.md](docs/ai-model-plan.md) | On-phone CNN plan, shelf-life formula with worked example, named datasets, free tool stack |
@@ -80,6 +85,8 @@ Worked example in the prototype: older tomatoes (350 kg, grade B, open truck) la
 | Shelf-life estimate | Simulated sample windows | Q10 formula with live Open-Meteo forecasts |
 | Buyer prices | Editable sample prices | Stored in a database (Supabase) |
 | Season detection and crop catalogue | ✅ Working (from the visitor's date) | Used as a hint for the AI |
+| Truck pooling | ✅ Working planner on simulated hub crates | Real crates from the database |
+| English / বাংলা switch | ✅ Whole site, remembered per browser | Bangla voice read-out for agents |
 | Offline use | — | Service worker + IndexedDB queue |
 | QR certificate | Plain-text QR | Shareable certificate pages |
 
@@ -101,12 +108,16 @@ src/
     SiteChrome.tsx           header, hero, how it works, footer
     AtAGlance.tsx            one-screen summary
     CheckCrate.tsx           crop picker (season-aware), result, buyers, farmer gain, SMS
+  lib/i18n.tsx               English / বাংলা switch and number formatting
+    PoolingTab.tsx           shared-truck planner for small farmers' crates
     OtherTabs.tsx            buyer prices, certificate, impact
     StorySections.tsx        problem, who it helps, impact, comparison, business, roadmap
     MarketAndTech.tsx        market and technology sections
   data/mockData.ts           all simulated data (crops, seasons, buyers, scans)
   lib/display.ts             buyer ranking, season detection, formatting
+public/brand/                 logo files (transparent PNG, light version for dark backgrounds)
 docs/ai-model-plan.md        CNN plan for the build sprint
+docs/video-script.md         timed 3-minute Round 1 video script
 ```
 
 Run locally:
@@ -115,6 +126,8 @@ Run locally:
 npm install
 npm run dev
 ```
+
+Deploy (Vercel, free Hobby plan): sign in at vercel.com with the GitHub account that owns this repo → **Add New → Project** → import this repository → set the project name to `shotej` → **Deploy**. No settings or environment variables are needed. The site is then live at `https://shotej.vercel.app` and redeploys on every push to `main`.
 
 ## 8. Sources
 
@@ -127,9 +140,9 @@ npm run dev
 ## 9. AI tools used (Section 7.2 disclosure)
 
 - **Antigravity / Gemini:** Round 1 Next.js + TypeScript + Tailwind scaffolding and `mockData.ts` structure.
-- **Claude Code (Anthropic):** reviewed the prototype and fixed bugs; redesigned the UI with plain-language labels; wrote the problem, impact, market, comparison, business, technology, roadmap and at-a-glance sections; built the seasonal crop catalogue, grade-based buyer prices, farmer-gain and SMS previews; wrote the AI model plan and this README; renamed the project to Shotej.
+- **Claude Code (Anthropic):** reviewed the prototype and fixed bugs; redesigned the UI with plain-language labels; wrote the problem, impact, market, comparison, business, technology, roadmap and at-a-glance sections; built the seasonal crop catalogue, grade-based buyer prices, farmer-gain and SMS previews; wrote the AI model plan, video script and this README; renamed the project to Shotej; built the truck-pooling planner; prepared the logo files; added the English / Bangla switch and translated the site into plain Bangla.
 
-No AI-generated images, audio or video are used on the site.
+**Media:** the Shotej logo was chosen by the team (original in [`docs/brand/`](docs/brand/)); Claude Code removed its background, cropped and upscaled it, and made the browser icon and link-preview image from it. [Team: if the original logo was made with an AI image tool, name the tool here.] No other images, audio or video on the site are AI-generated.
 
 ## License
 
