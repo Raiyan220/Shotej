@@ -36,16 +36,18 @@
 ---
 
 ## Step 3A (0:45–1:10) — Open Demo & Why These 3 Launch Crops
-![Check a crate inputs and shelf life result](video-guide-images/04-check-crate.png)
+![Open demo and launch crops](video-guide-images/04a-demo-crops.png)
 
-1. **DO THIS AT `0:45` (FIRST):** Click the green **`Try the demo`** button in the top-right, and hover over **Tomato, Banana, and Guava** (and Mango marked Phase 2).
+1. **DO THIS AT `0:45` (FIRST):** Click the green **`Try the demo`** button in the top-right, and hover over **Tomato, Banana, and Guava**.
 2. **THEN READ:**
    > "Let's try the demo. Why did we launch with Tomato, Banana, and Guava? Because tomato suffers 28% loss, banana has the highest Dhaka supershop loss, and guava loses 30 to 50 percent in handling. All three show clear outer-skin decay for a phone camera, are available in Dhaka markets right now in December for live testing, and match real salvage buyers—with Mango ready as our Phase 2 summer crop."
 
 ---
 
 ## Step 3B (1:10–1:30) — Run the 3-Photo Scan & Read Shelf-Life Window
-1. **DO THIS AT `1:10` (FIRST):** Keep **Tomato**, **350 kg**, **Open truck**, and **`Older crate`** selected → click **`Check freshness`**. Point to **Grade B** and **35–48 hours** on the right.
+![Check freshness button and Grade B result](video-guide-images/04b-scan-result.png)
+
+1. **DO THIS AT `1:10` (FIRST):** Keep **Tomato**, **350 kg**, **Open truck**, and **`Older crate`** selected → click **`Check freshness`**. Point to **35–48 hours** and **Grade B** on the right.
 2. **THEN READ:**
    > "A hub agent takes three live photos—top, middle, and a random handful—so good fruit on top can't hide bruised fruit underneath. In our build sprint starting December 11, a lightweight MobileNetV3 AI model will run offline right inside the browser via ONNX Runtime Web, combining with UC Davis Q10 decay math and Open-Meteo weather forecasts. Here it outputs **Grade B** and a shelf-life window of **35 to 48 hours**."
 
