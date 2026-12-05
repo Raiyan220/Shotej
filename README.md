@@ -13,7 +13,7 @@ The whole website works in **English and Bangla (বাংলা)** with one swi
 | **UN SDG targets** | **12.3** halve food loss (primary) · **2.3** small-farmer income · **8.10** access to finance (Phase 2) |
 | **Round 1 status** | Interactive static prototype. All results and prices are **simulated** and labelled as such on every page. |
 | **Live prototype** | https://shotej.vercel.app |
-| **Pitch deck (PDF)** | [add your Google Drive link] |
+| **Pitch deck (PDF)** | https://drive.google.com/file/d/1xWlDGo_TOI6XN4nDeJ3nm6lyQbvShRPf/view?usp=sharing |
 | **Video pitch** | https://youtu.be/3P7VmOb607M |
 | **License** | MIT |
 
