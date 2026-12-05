@@ -14,7 +14,7 @@ The whole website works in **English and Bangla (বাংলা)** with one swi
 | **Round 1 status** | Interactive static prototype. All results and prices are **simulated** and labelled as such on every page. |
 | **Live prototype** | https://shotej.vercel.app |
 | **Pitch deck (PDF)** | [add your Google Drive link] |
-| **Video pitch** | [add your YouTube link] |
+| **Video pitch** | https://youtu.be/3P7VmOb607M |
 | **License** | MIT |
 
 ---
