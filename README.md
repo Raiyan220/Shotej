@@ -17,8 +17,6 @@ The whole website works in **English and Bangla (বাংলা)** with one swi
 | **Video pitch** | [add your YouTube link] |
 | **License** | MIT |
 
-> Working title during planning: *NajjoDam*. Renamed to **Shotej** (Bangla for "fresh") to avoid confusion with an unrelated market-price site.
-
 ---
 
 ## 1. The problem
